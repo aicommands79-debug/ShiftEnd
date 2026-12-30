@@ -39,8 +39,17 @@ void fragment() {
     ALBEDO = mix(ALBEDO, vec3(.115,.06,.028)*ao, .6*flakes);
     ALBEDO *= (1.-.76*leak)*( .51+.55*grit.b);
     ALBEDO = mix(ALBEDO,vec3(.29,.244,.185)*(.29+.62*grit.b),dust*.48);
-    METALLIC = .06;
-    ROUGHNESS = .88+.09*grit.g-.27*damp;
-    SPECULAR = .22;
+    vec2 planar = mix(wall,p.xz,abs(n.y));
+    vec2 joint = abs(fract(planar*vec2(.625,1.25))-.5);
+    vec2 width = max(fwidth(planar),vec2(.0005));
+    vec2 groove = smoothstep(vec2(.487)-width,vec2(.498)+width,joint);
+    float line = max(groove.x,groove.y)*(1.-smoothstep(.02,.11,length(width)));
+    float rivet = 1.-smoothstep(.012,.025+length(width),length((joint-vec2(.456,.421))*vec2(1.6,.8)));
+    float scuff = texture(oxide,planar*vec2(.65,4.3)).b;
+    ALBEDO *= 1.-line*.49-rivet*.32;
+    ALBEDO += vec3(.032,.043,.042)*smoothstep(.58,.81,scuff)*(.4+.6*damp);
+    METALLIC = .16+.16*scuff;
+    ROUGHNESS = .78+.13*grit.g-.42*damp;
+    SPECULAR = .38;
     NORMAL_MAP = vec3(0.5 + (grit.b - 0.5) * 0.17, 0.5 + (grit.r - 0.6) * 0.17, 1.);
 }

@@ -1,9 +1,10 @@
 extends "res://ui/echo21_stage.gd"
 ## Isolated stages reuse the film lighting rig. Lobby coordinates are x,z in metres.
-const LAB_Z := [0.,-7.,-14.,-21.]
+const Archive = preload("res://scripts/archive.gd")
+var archive: Archive
 const WALK_START := Vector2(0.,3.6)
-const ARCHIVE := Vector2(-7.,0.)
-const MUSIC := Vector2(7.,-14.)
+const ARCHIVE := Vector2(-32.,0.)
+const MUSIC := Vector2(32.,0.)
 const RETURN := Vector2(0.,5.3)
 var giant: Node3D
 var shards: Array[Node3D] = []
@@ -15,13 +16,13 @@ var entrance: Vector3
 var leashed := false
 var count := 0
 
-func create(which: int, english: bool) -> void:
+func create(which: int, english: bool, world = null) -> void:
 	subject_id = which
 	setup("archive",6.,null)
 	env.ambient_light_energy = .78
 	env.fog_density = .016
 	match which:
-		21: _past(english)
+		21: _past(english,world)
 		20,22:
 			_corridor()
 			actor = _body("mourner",Vector3(0,0,-6.),PI,1.1,"Walk")
@@ -99,57 +100,51 @@ func _vault() -> void:
 	_light(Vector3(-2.,9.,-2.),TEAL,10.,23.)
 	rim = _light(Vector3(5.,4.,3.),RED,7.,18.)
 
-func _past(english: bool) -> void:
-	env.ambient_light_color = Color("fdfff4")
-	env.ambient_light_energy = 1.23
-	env.fog_density = .008
-	env.fog_light_color = Color("a8d4da")
-	var names := ["ARCHIVE","WARD","NURSERY","OPERATING ROOM","CONTAINMENT","ACOUSTICS","DORMITORY","BIOLOGY"] if english else ["ARŞİV","REVİR","SERA","AMELİYATHANE","TECRİT","AKUSTİK","YATAKHANE","BİYOLOJİ"]
-	_box(Vector3(0,-.15,-10.),Vector3(22.,.3,34.),"798d92")
-	_box(Vector3(0,4.35,-10.),Vector3(22.,.4,34.),"cdd2c2")
-	_box(Vector3(0,2.,6.5),Vector3(22.,4.,.3),STEEL)
-	_box(Vector3(0,2.,-25.),Vector3(22.,4.,.3),STEEL)
-	halo = _ring(Vector3(0.,1.75,5.8))
-	_sign(Vector3(0.,3.55,5.63),"RETURN" if english else "DÖNÜŞ",TEAL,.22).rotation.y = PI
+func _past(english: bool,world: Node) -> void:
+	env.ambient_light_color = Color("e1f4f4")
+	env.ambient_light_energy = .78
+	env.fog_density = .009
+	env.fog_light_color = Color("58777e")
+	env.tonemap_exposure = .95
+	env.glow_intensity = .42
+	env.ssao_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
+	env.ssao_intensity = 2.1
+	env.ssao_radius = 1.75
+	archive = Archive.new()
+	add_child(archive)
+	if world: archive.build(world,self,english)
 	_blue_guide()
-	for i in 4:
-		var z: float = LAB_Z[i]
-		_box(Vector3(0,4.04,z),Vector3(4.,.09,1.2),"e2fff8",1.48)
-		_light(Vector3(0,3.67,z),PALE,2.3,7.)
-		for side: float in [-1.,1.]:
-			var idx := i*2+int(side>0.)
-			var tint := TEAL if idx in [0,5] else GOLD
-			_box(Vector3(side*1.72,.018,z),Vector3(.075,.03,6.6),tint,.75)
-			_box(Vector3(side*6.25,2,z-3.5),Vector3(7.6,4.,.15),PALE)
-			_box(Vector3(side*10,2,z),Vector3(.12,4.,7.),STEEL)
-			for offset: float in [-2.38,2.38]:
-				_box(Vector3(side*2.6,2,z+offset),Vector3(.32,4.,2.25),"72858a")
-				_box(Vector3(side*2.4,1.75,z+offset*.58),Vector3(.055,3.48,.07),tint,1.2)
-			_box(Vector3(side*2.6,3.6,z),Vector3(.4,1.,2.56),INK)
-			_sign(Vector3(side*2.35,3.57,z),names[idx],tint,.15).rotation.y = -side*PI*.5
-			if idx!=0:
-				var d := _box(Vector3(side*2.65,1.56,z),Vector3(.16,3.11,2.53),STEEL)
-				_box(Vector3(-side*.09,.24,0),Vector3(.03,.11,1.87),tint,1.3,d)
-				if idx==5: bay_door = d
-			if idx in [0,5]:
-				_body("terminal",Vector3(side*8.85,0,z),-side*PI*.5)
-				_light(Vector3(side*7.,2.,z),TEAL,3.5,6.)
-				_box(Vector3(side*6.,.02,z),Vector3(6.,.03,.13),TEAL,.91)
-				_body("player_unit",Vector3(side*7.6,0,z-1.82),.2,1.,"Idle")
-			elif idx==2:
-				_prop("garden",Vector3(side*7.,0,z))
-			else:
-				_prop("tank",Vector3(side*7.,0,z))
-	_body("player_unit",Vector3(-1.9,0,-5.),PI,1.,"Idle")
-	_body("player_unit",Vector3(2.,0,-16.),2.6,1.,"Idle")
-	_body("rust_brute",Vector3(0.,0,-24.),PI,1.52,"Idle")
-	for i in 10:
-		_box(Vector3(-2.25+.5*i,2.,-22.4),Vector3(.07,4.,.07),STEEL)
-	_sign(Vector3(0,3.65,-22.24),"A–01    /    03:16",GOLD,.2)
+	halo = _ring(Vector3(0,1.85,5.8))
+	for x in [-32,0,32]:
+		var p := Vector3(x,0,0)
+		var title: String = ("RETURN" if english else "DÖNÜŞ") if x==0 else (("ARCHIVE" if english else "ARŞİV") if x<0 else ("ACOUSTICS" if english else "AKUSTİK"))
+		if x==0: p.z = 5.8
+		else:
+			_body("terminal",p+Vector3(0,0,-1.4))
+			_body("player_unit",p+Vector3(2,0,-1.),-.7,1.,"Idle")
+			_prop("research" if x<0 else "core",p+Vector3(-2,0,-1.))
+		var label := _sign(p+Vector3.UP*4.2,title,TEAL,.54)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_light(p+Vector3.UP*4.5,"9cffe6",5.,12.)
+	for x in [-24,-16,-8,0,8,16,24]:
+		var p := Vector3(x,0,0)
+		for side in [-1,1]:
+			_box(p+Vector3(0,7.,side*3.46),Vector3(.48,3.9,.62),STEEL)
+			_box(p+Vector3(0,5.,side*3.46),Vector3(.52,.08,.64),TEAL,2.)
+		_box(p+Vector3.UP*7.6,Vector3(.46,.48,7.),STEEL)
+		if x%16==0:
+			_body("player_unit",p+Vector3(1.5,0,-2.5),.7,1.,"Idle")
+			_prop("garden",p+Vector3(-1.5,0,-2.9))
+			_light(p+Vector3.UP*5.,"fff1d6",3.,11.)
+	for side in [-1,1]:
+		var sign_post := _sign(Vector3(side*3.2,3.,-3.),("‹  ARŞİV" if side<0 else "AKUSTİK  ›") if not english else ("‹  ARCHIVE" if side<0 else "ACOUSTICS  ›"),PALE,.33)
+		sign_post.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bay_door = _box(Vector3(32,1.5,-.6),Vector3(3,3,.12),STEEL)
+	_box(Vector3(0,.4,.08),Vector3(2.6,.08,.06),GOLD,1.8,bay_door)
 
 func explore(pos: Vector2, angles: Vector2, t: float, unlocked: bool, barred: bool) -> void:
 	camera.fov = 76.
-	camera.position = Vector3(pos.x,1.67+sin(t*2.5)*.06,pos.y)
+	camera.position = Vector3(pos.x,archive.y+1.85+sin(t*2.5)*.06,pos.y)
 	camera.rotation = Vector3(angles.y,angles.x,0)
 	bay_door.visible = not unlocked
 	var target := camera.position + camera.basis*Vector3(.52,-.17,-1.38)
@@ -158,7 +153,7 @@ func explore(pos: Vector2, angles: Vector2, t: float, unlocked: bool, barred: bo
 	ghost.pixel_size = .004 if barred else .0017
 	halo.scale = Vector3.ONE*(.98+.02*sin(t*4.))
 
-func peer_at(id: int,p: Vector2) -> void:
+func peer_at(id: int,p: Vector2,height:=0.) -> void:
 	if not peers.has(id):
 		var avatar := Sprite3D.new()
 		avatar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -167,7 +162,7 @@ func peer_at(id: int,p: Vector2) -> void:
 		avatar.modulate = Color(.35,.98,.82,.69)
 		add_child(avatar)
 		peers[id] = avatar
-	peers[id].position = Vector3(p.x,1.41,p.y)
+	peers[id].position = Vector3(p.x,height+1.41,p.y)
 
 func shot(t: float, length: float, failures: int, escape: float) -> void:
 	var u := smoothstep(0.,length,t)

@@ -262,6 +262,9 @@ func preferences(sensitivity: float, grain: bool, performance: bool, scares: int
 	me.lamp.shadow_enabled = not performance
 	if air:
 		air.set_performance(performance)
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		world._env.ssao_enabled = not performance
+		world._env.glow_enabled = not performance
 	for child: Node in world.get_node("Architecture").find_children("*","GeometryInstance3D",true,false):
 		var piece := child as GeometryInstance3D
 		if not piece.has_meta("full_range"):

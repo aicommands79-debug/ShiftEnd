@@ -31,7 +31,7 @@ var required := [0,1,2,3]
 var extras := [4,5,6,7,8,9,10]
 var mandatory := 0
 var optional := 0
-var cooldown := 2.
+var cooldown := 75.
 var scene := IDLE
 var age := 0.
 var english := false
@@ -109,9 +109,9 @@ func setup(owner_game: Node) -> void:
 	set_process(false)
 
 func tick(dt: float) -> void:
-	if complete: return
+	if complete and optional>=3: return
 	if busy or game.locked or game.feed>=0 or game.startle.face>=0: return
-	cooldown -= dt
+	cooldown -= dt* (3. if game.power==4 and not complete else 1.)
 	if cooldown>0.: return
 	var alive := false
 	for p in game.squad.get_children():
@@ -121,16 +121,18 @@ func tick(dt: float) -> void:
 			alive = true
 	if not alive: return
 	var phase: int = game.brood.phase
-	var hunt := phase>=3
-	var keys := [phase>=1,phase>=2,hunt,hunt and (game.kills>0 or game.power>0)]
-	if mandatory<4 and keys[mandatory]:
+	var hunt := phase==3
+	var milestones := [phase>=2,hunt and game.fuses>=3,hunt and game.power>=1,hunt and game.power>=3]
+	if mandatory<4 and milestones[mandatory]:
 		_open.rpc(required[mandatory])
 		mandatory += 1
-	elif mandatory==4 and not complete and optional==3:
+	elif mandatory==4 and not complete and game.power==4:
 		_open.rpc(TRAP)
-	elif optional<3 and phase<=3 and (game.kills>=1+optional*2 or game.power>=1+optional or game.brood.pieces>optional):
-		_open.rpc(extras[optional])
-		optional += 1
+	elif optional<3 and hunt:
+		var cues := [game.fuses>=1,game.fuses>=6,game.power>=2]
+		if cues[optional] and game.hunters.danger(game.me.position)<.45:
+			_open.rpc(extras[optional])
+			optional += 1
 
 func _hold(n: Node) -> void:
 	if n.is_physics_processing():
@@ -201,7 +203,7 @@ func _open(id: int) -> void:
 	add_child(viewport)
 	stage = Stage.new()
 	viewport.add_child(stage)
-	stage.create(id,english)
+	stage.create(id,english,game.world)
 	image.texture = viewport.get_texture()
 
 @rpc("authority","call_local","reliable")
@@ -221,7 +223,7 @@ func _finish(interrupted: bool) -> void:
 	busy = false
 	layer.hide()
 	scene = IDLE
-	cooldown = 8. if interrupted else 5.
+	cooldown = 52. if interrupted else 65.
 	set_process(false)
 
 func _process(dt: float) -> void:
@@ -306,7 +308,7 @@ func _dest() -> Vector2:
 	return [Stage.ARCHIVE,Stage.MUSIC,Stage.RETURN][discovered]
 
 func _use() -> void:
-	if pos.distance_to(_dest())<2.3: _investigate.rpc_id(1,pos,discovered)
+	if stage and stage.archive.level==0 and pos.distance_to(_dest())<2.3: _investigate.rpc_id(1,pos,discovered)
 
 @rpc("any_peer","call_local","reliable")
 func _investigate(at: Vector2,index: int) -> void:
@@ -321,33 +323,30 @@ func _found(step: int) -> void:
 	if step==2: _play()
 
 @rpc("any_peer","call_remote","unreliable")
-func _avatar(at: Vector2) -> void:
+func _avatar(at: Vector2,height: float) -> void:
 	if scene==PAST and is_instance_valid(stage) and at.is_finite():
-		stage.peer_at(multiplayer.get_remote_sender_id(),at)
+		stage.peer_at(multiplayer.get_remote_sender_id(),at,height)
 
 func _walk(dt: float) -> void:
 	veil.color.a = maxf(0.,1.-age*2.)
 	refuse -= dt
 	var axis := Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
-	var next := pos+(axis+stick).limit_length().rotated(-angles.x)*dt*5.
-	next.y = clampf(next.y,-21.8,5.5)
-	next.x = clampf(next.x,-8.2,8.2)
-	if absf(next.x)>2.1:
-		var z := 0. if next.x<0 else -14.
-		if absf(pos.x)>2.1:
-			next.y = clampf(next.y,z-1.1,z+1.1)
-		elif absf(next.y-z)>1.1 or (next.x>0 and discovered==0):
-			next.x = signf(next.x)*2.1
-			if refuse<=0.: Sound.guide(self)
-			refuse = .6
-	pos = next
-	if stage: stage.explore(pos,angles,age,discovered>0,refuse>0.)
+	if not stage: return
+	var motion := (axis+stick).limit_length().rotated(-angles.x)*minf(dt,.08)*7.6
+	pos = stage.archive.travel(pos,motion,discovered>0)
+	if stage.archive.blocked:
+		if refuse<=0.: Sound.guide(self)
+		refuse = .65
+	stage.explore(pos,angles,age,discovered>0,refuse>0.)
 	transmit -= dt
 	if transmit<=0. and not multiplayer.get_peers().is_empty():
 		transmit = .1
-		_avatar.rpc(pos)
-	var dist := pos.distance_to(_dest())
+		_avatar.rpc(pos,stage.archive.y)
+	var dist := Vector2(pos.distance_to(_dest()),stage.archive.y).length()
 	slate.text = [_l("ARŞİV   /   SOL","ARCHIVE   /   LEFT"),_l("AKUSTİK   /   SAĞ","ACOUSTICS   /   RIGHT"),_l("PORTALA DÖN","RETURN TO PORTAL")][discovered]+"    %02d m"%ceili(dist)
+	var bearing := (_dest()-pos).rotated(angles.x)
+	var arrow: String = ["↑","↗","→","↘","↓","↙","←","↖"][posmod(roundi(atan2(bearing.x,-bearing.y)*4./PI),8)]
+	slate.text += "     "+arrow+"     %+d"%stage.archive.level
 	action_pad.text = "E   "+_l("İNCELE","USE") if dist<2.3 else "◇"
 	caption.text = [_l("Geçmişteyiz. Arşivdeki kayda ulaş.","In the past. Reach the archive."),_l("A–01 silahlara dayanıklı. Frekans kaydını akustik odasında bul.","A–01 resists weapons. Find the frequency in Acoustics."),_l("Ses onu duvarlara sürüyor.  1 · 3 · 2 · 4","Sound drives it into the walls.  1 · 3 · 2 · 4")][discovered]
 	if refuse>0.: caption.text = _l("Rehber geçmene izin vermiyor.","Your guide blocks the way.")

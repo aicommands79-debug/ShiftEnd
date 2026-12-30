@@ -460,7 +460,14 @@ func _lighting() -> void:
 	env.fog_depth_curve = 1.12
 	env.fog_aerial_perspective = 0.0
 	env.fog_density = 1.0
-	env.glow_enabled = false
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		env.ssao_enabled = true
+		env.ssao_radius = 1.35
+		env.ssao_intensity = 1.55
+		env.ssao_detail = .68
+		env.glow_enabled = true
+		env.glow_hdr_threshold = 1.65
+		env.glow_intensity = .31
 	_env = env
 	$WorldEnvironment.environment = env
 	_metal.shader = RUST
