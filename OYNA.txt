@@ -1,0 +1,179 @@
+SHIFT END    /    YANKI + ASHFALL    /    2.0.0
+PART 2 tek oyunculu. PART 1 tek oyunculu veya 2–4 kişilik ekip.
+
+BAŞLATMA
+Windows'ta ShiftEnd-2.0.0-Windows-x64.exe tek başına çalışır.
+Ana menüde BÖLÜM 2 / YANKI satırını seç. Yeni hikâye ile başla.
+PART 1'i bitirmen gerekmez. İlk oyunda tek başına kaçtıysan sonuç ekranından da geçebilirsin.
+AYARLAR menüsünden dili, görüntü kalitesini, film efektini, ana sesi, arayüz seslerini ve bakış hassasiyetini ayarlayabilirsin.
+
+PART 2    /    YANKI
+USV-04'ten ayrıldıktan on yedi dakika sonra Kıyı'ya yanaşıyorsun.
+İlk hedefin Kabul salonundaki turuncu tulumlu Derya. Konuşurken verdiğin yanıtlar,
+incelediğin eşyalar ve kime güvendiğin üç farklı sonun hangilerine ulaşacağını belirler.
+
+WASD yürü, fareyle bak, Shift ile koş, Ctrl ile sessizce çömel. F el feneri.
+E ile konuş, kayıtları incele veya aygıtları kullan. Seçenekleri tıkla ya da numaralarına bas.
+TAB veya mobilde HARİTA ile el terminalini aç. Oyun durur. Sekmelere dokun veya sağ ve sol oklarla geçiş yap.
+HARİTA yakın odaları açar. Yeşil nokta konumunu, üzerindeki çizgi bakış yönünü gösterir. Keşif alanındaki hedef oda turuncudur.
+GÖREVLER bölümünde aktif hedefi ve tamamladığın adımları görürsün. TAB veya Esc ile terminali kapat.
+İstasyonun ekranına yaklaş ve E tuşuna bas. Esc ile çıkarsan bulmaca aynı oturumda kaldığın yerden devam eder.
+Q ile baktığın yere ses yemi at. Boşluk veya sol tıkla yakınındaki yaratığı flaşla sersemlet.
+Yem 8, flaş 10 saniyede yeniden hazır olur. İnce yeşil çizgiler dolum durumunu gösterir.
+Yeşil artı işaretli çantaları yaralandığında kullan. Esc duraklatır veya açık paneli kapatır.
+Ani korku efektlerini SETTINGS içindeki JUMPSCARES seçeneğiyle azaltabilir veya kapatabilirsin.
+
+Yeni bölgeye geçerken ve önemli etkileşimlerden sonra oyun kendiliğinden kaydedilir.
+Ana menüye döndüğünde PART 2 / YANKI içinden Devam et seçeneğini kullan.
+Ölürsen son kayda dönersin. Son kararın ardından kaydın korunur.
+Yeni hikâyeyi onaylamak önceki ilerlemenin üzerine yazar. Keşfettiğin sonlar korunur.
+
+PART 1    /    ASHFALL
+Tek başına oynamak için PART 1 / SOLO SHIFT'i seç. Ekip kurmak için aşağıdaki adımlara bak.
+
+GEMİDEN KAÇ
+Başlangıçta Türkçe veya İngilizce görev özetini okuyup devam et.
+Mavi hayalet tehlikeyi haber verir, düşen ekip arkadaşına yönlendirir ve yolu gösterir.
+Vardiyada bir kez, yedek pilin yoksa fenerine enerji verir. Kritik yarada bir kez kısa süreli koruma sağlar. Düz gideceksen yukarı ok çıkar. Hedefin üstünde büyüyüp parlar.
+Arkandaki canlı 15 metreye girerse hayalet turuncu, 6 metreye girerse kırmızı olur.
+Kalp sesi de yükselir. Beyaz hayaleti görürsen işaretlediği sığınağa koş.
+Kafa lambası, el fenerini bıraktığında da çevreni hafifçe aydınlatır.
+Aydınlık merdivenleri ve puslu geçişleri kullanarak daha karanlık koridorları ayırt edebilirsin.
+
+KONTROL ODALARI
+Orta katta 4, alt katta 2 camlı kontrol odası var. Kapılar otomatik açılır.
+CCTV masasında E veya USE ile kameralara geç. A ve D ile kamera değiştir. E ile kapat.
+Her vardiyada rastgele bir oda POWER olur. Panelde hedef bölge yazılıdır.
+4 yedek pil ile E veya USE tuşuna bas. O bölgede ışıklar vardiya boyunca açık kalır.
+O anda bölgedeki normal yaratıklar temizlenir. Yeni dalgalar ve Kraliçe etkilenmez.
+
+DÖRT SLOTLU KEMER
+Aynı anda elinde tek bir şey tutabilirsin. 1-2-3-4 tuşları veya fare tekerleğiyle slot seç.
+1 LAMP    Fener. Işık yalnızca bu slot eldeyken yanar. F ile aç/kapat (ya da 1'e bas).
+          LMB/G ve Boşluk flaş patlatır; flaş için en az %2 şarj gerekir. Kullanmadıkça acil durum pili %12'ye kadar dolar.
+2 WRENCH  Boru anahtarı. Jeneratör kolu E basılıyken yaklaşık 1,8 kat hızlı döner.
+          LMB/G ile savur: 15 dayanıklılık, 2,1 m menzil, 0,83 saniye bekleme.
+3 RIVETER Rescue Locker 07 açıldıktan sonra gelir: 12 mermi ve Rivet Gun. Öncesinde kilitlidir.
+4 PROBE / CUTTER  Başta PROBE'dur: sığınak önünde LMB/G ile dinler, mermi harcamaz.
+          Aft Armory'deki ARC CUTTER alınınca bu slot CUTTER olur: silah olarak da kullanılır
+          ve sığınak önünde LMB yine dinler, mermi harcamaz.
+Silah elde tutulurken fener kapalıdır. LMB/G elde ne varsa onu yapar: fener→flaş,
+anahtar→savurma, silah→atış, sığınak başında CUTTER→dinleme.
+HUD sağ alt köşe, seçili slota göre ipucu verir. Dokunmatikte alttaki dört düğme aynı slotları seçer;
+PROBE veya sığınak başındayken CUTTER seçiliyse ateş düğmesi LISTEN olur.
+
+SIĞINAKLAR, YASÇI VE PUSU
+Alt güvertede 60, orta güvertede 92 küçük oda, üst güvertede 37 dolap bulunur.
+E veya USE ile gir. Odalarda %15 olasılıkla +15 can, 6 mermi veya 1 pil bulabilirsin.
+Uygun malzemeyi otomatik alırsın. Kullanamadığın malzeme içeride kalır.
+Saklanırken hareket edemez ve ateş edemezsin. Normal avcılar izini kaybeder.
+Yasçı (Mourner) HUNT aşamasında seni işaretler. Beyaz hayalet boş ve güvenli bir sığınağı gösterir.
+12–26 saniyelik sayaç dolmadan saklan ve 6 saniye daha bekle. CLEAR TO LEAVE yazınca E veya LEAVE ile çık.
+Geç kalırsan veya Yasçı kapıdayken çıkarsan ölürsün. Yasçı 78–137 saniye sonra yeniden gelebilir.
+İşaretsiz sığınaklarda %3,5 pusu ihtimali vardır. Girmeden önce 4. slotla kapıyı dinle.
+Dinleme mermi harcamaz. BREATHING duyarsan başka yere git. SILENT güvenli demektir.
+
+DOKUNMATİK KONTROLLER
+Sol çubuğu sürükleyerek yürü, daha ileri iterek koş. Sağda kaydırarak bak.
+USE ile etkileşime gir. Mekanizmalar ve ekip arkadaşını kaldırmak için basılı tut.
+LAMP feneri açar/kapatır, CELL yedek pili takar. CROUCH ile eğil, STAND ile doğrul.
+Alttaki slot düğmeleri: LAMP / WRENCH / — / PROBE. Rivet Gun açılınca 3. düğme RIVETER,
+ARC CUTTER alınınca 4. düğme CUTTER olur. PROBE'dayken veya sığınak başında CUTTER seçiliyken
+ateş düğmesi LISTEN / SHELTER (PROBE'da LISTEN / PROBE) olur.
+KEŞİF ile hayaletin gözünden bak. EŞYA ile gizli gücü kullan.
+Saklanırken tek düğme LEAVE'dir. Sağ üstteki görev kutusu kayıtları açar.
+Kamera ekranında PREV ve NEXT ile geçiş yap. Geri tuşu kameradan çıkar veya menüyü açar.
+
+SİSLİ LABİRENT
+Üç güvertede toplam 550 bölme var. PORT BALLAST ve STARBOARD BALLAST orta kattaki dış koridorlardır.
+CABLE MAZE üst güvertedeki kablo labirenti, BILGE LINES alt güvertedeki sintine hatlarıdır.
+Mavi hayalet erişilebilir rotayı izler. Ekip bir sigorta aldığında sıradaki hedefi yürüme mesafesine göre seçer.
+Dış hatlarda yedek pil ve cephane bulabilirsin. Kırmızı ışıklar iskele, turkuaz ışıklar sancak tarafını işaretler.
+Sekiz avcının her biri farklı bir yakın plan ve sesle karşına çıkabilir. Bu olaylar tek başına hasar vermez.
+Sıra, zaman, geliş yönü ve ses perdesi değişkendir. Sekiz avcıyı da görmeden aynı yüz tekrarlanmaz.
+Yasçı ve Pusu ise kendi ölümcül ani görüntüleriyle gelir; toplam on farklı yüz vardır.
+SETTINGS menüsündeki JUMPSCARES düğmesiyle FULL, REDUCED ve OFF arasında geçiş yapabilirsin.
+REDUCED sesi kısar, kamerayı geri çeker ve sarsıntıyı kapatır. OFF sadece bu ani görüntüleri ve seslerini kapatır.
+Gerçek yaratıklar her ayarda saldırabilir. Her oyuncu kendi ayarını kullanır.
+
+İLK DAKİKA
+USV-04'te mahsur kaldın. Amacın gemiden sağ çıkmak. Mavi hayalet en yakın dönemece işaret eder.
+Tab tuşunu basılı tutarak asıl hedefini ve kayıtları oku.
+1. Karşındaki köprü terminaline yaklaş. E ile ilk kaydı aç. İkinci kez E'ye basarsan kameralara geçersin.
+2. Orta güvertedeki pompa rölesini E ile çalıştır. Önüne çıkan Skitter'lara dönüp Boşluk, G veya
+   sol tık ile flaş patlat. Flaş 14 metre içindeki ve görüşündeki küçük yaratıkları 2,8 saniye sersemletir.
+   Dört saniyede yenilenir.
+3. Kargo bölümündeki 07 numaralı kurtarma dolabını aç. Tüm ekip 12'şer mermi ve birer Rivet Gun alır;
+   silah 3. slota gelir.
+4. Saklanmadan önce 4. slotla dinle. "BREATHING" diyen sığınağa girme. Yasçı işaretlerse
+   süre dolmadan güvenli bir sığınağa gir ve "CLEAR TO LEAVE" yazana kadar bekle.
+
+AV VE ANAHTAR
+Küçük, hızlı Skitter'lar farklı güvertelerde, aralıklarla ortaya çıkar. Ayak hizasına nişan al.
+Hayalet 7–20 avdan sonra rastgele bir gizli eşya gösterir. E ile al, C ile kullan.
+X ile keşif yap. Geçmişte E ile kayıtları incele, 1–4 ile melodiyi çal.
+Bazı Skitter'lar ayrıca nadir mühür parçası bırakır. Ekip üç parçayı paylaşır. Bir arkadaşın ayrılırsa parçalar kalır.
+Başlangıç şansı %12. Her sonuçsuz avda 6,5 yüzde puan artar, en fazla %90'a çıkar. Parça düşünce %12'ye döner.
+
+GEMİYE GÜÇ VER
+Üç güvertedeki altı turuncu sigortayı E ile al. Sigortaları ekip paylaşır. Mavi noktalar yedek pildir.
+Alt güvertede V1 basınç vanasını aç. Ardından üst doğu güvertesindeki B1 şalterini kapat.
+İki yönlü rampalar katları bağlar. Kapaklar tek yönlü iniş sağlar. V1 ile batıdaki, B1 ile merkezdeki kapak açılır.
+Doğu salonunda G1 ve G3 ikişer, G2 ve G4 birer sigorta ister. G4 için B1 gerekir.
+Her sigorta için E'ye bas. Ardından E'yi basılı tutarak jeneratörü çalıştır. WRENCH (slot 2) kuşanırsan
+kolu yaklaşık 1,8 kat hızlı çevirirsin.
+
+KARANTİNA VE TAHLİYE
+Dört jeneratör ve üç mühür parçası hazırken orta güvertede pompa koridorunun sonundaki karantina kapısına git.
+3–5 tüp topla, rehberi asansöre kadar izle. −21’de üç parçayı bul ve merkezde D-21 üret. Geri dönüp karantinayı aç.
+Kapıdan geçince hayalet seni koruyarak sürünün içinden taşır. İlk oyuncu karşıya vardığında Matriarch uyanır.
+• Kraliçeye yalnızca 3. slottaki D-21 hasar verir. Düştüğünde rehberin seni korur.
+• Dış zırh kırılınca pompa rölesine koş. Havalandırmadan çıkacağı yeri kükremesi ele verir.
+  D-21 ile vurup zaman kazan. Kraliçe röleye 24 metreden yakınken E ile vericiyi çalıştır.
+• Altı metrelik çemberde kal. Cihazın yanındaki Skitter'ları vur veya flaşla durdur. JAMMED yazarsa dolum durur.
+  Toplam 16 saniye dolumdan sonra son saldırıya geç. Matriarch ölünce tahliye kilidi açılır.
+• Merkezdeki AIRLOCK EXIT kapısında hayatta kalan herkes sekiz saniye birlikte beklemeli.
+
+YAN GÖREVLER
+Alt doğudaki Aft Armory'de iki Hull Crawler'ı öldür, cephane kutularını ve Arc Cutter'ı al.
+Arc Cutter alınınca 4. slot PROBE'dan CUTTER'a dönüşür; sığınak önünde LMB yine dinler ve mermi harcamaz.
+Alt batıdaki Surge Bay'de Rust Brute'u yen. Kapasitörü alıp V ile 14 saniye boyunca tüm ışıkları aç.
+Bu özelliği vardiya başına bir kez kullanabilirsin. Dört yan görevin durumunu Tab ekranında görürsün.
+
+TUŞLAR
+WASD          Hareket                 Fare         Bakış
+Shift         Koş                     Ctrl         Eğil
+Sol tık / G   Elde ne varsa: fenerde flaş, anahtarda savurma, silahta atış, sığınakta 4. slottaki PROBE/CUTTER ile dinleme
+Boşluk        Flaş                    X            Keşif
+C             Gizli eşya kullan       1-2-3-4      Slot seç
+Tekerlek      Slot değiştir           V            14 saniyelik acil ışık dalgası
+F             Feneri aç/kapat / 1. slota dön     R           Yedek pil tak
+Q             Pil bırak               E            Etkileşim, dolaba gir/çık
+E basılı      Kolu çevir (WRENCH hızlı) veya yakındaki ekip arkadaşını kaldır
+Tab basılı    Kayıtlar ve yan görevler            Esc    Menü, kameradan çık
+A / D         CCTV değiştir           F11          Tam ekran
+
+HAYATTA KALMA
+Fener yalnızca 1. slot eldeyken yanar. Silah taşırken kafa lambası çalışır.
+Feneri kapatınca acil durum pili %12'ye kadar kendini doldurur. Flaş için en az %2 gerekir.
+100 canla başlarsın. Örümcek saldırısı 32, diğer avcılar ve Kraliçe 50 can götürür.
+9 saniye darbe almazsan 50'nin altındaki canın 50'ye çıkar. İlk yardım kitleri 15 can verir.
+Gemide 8 sabit pil ve 4 sabit ilk yardım kiti var. Canın doluysa kit yerinde kalır.
+Yere düşen bir arkadaşını 25 saniye içinde yanına giderek E'yi basılı tutup kaldır. Herkes düşerse RETRY SHIFT'i seç.
+Silah sesi avcıları çeker. Kamera kullanırken bedenin açıkta kalır.
+Taklitçi ekip rengini taklit eder. Işığı üzerinde tutarsan saldırır.
+Kör Avcı koşu ve jeneratör seslerine yönelir. Feneri kapatıp eğilerek uzaklaş.
+Gözetleyici tavanda dolaşır. Işık tutulursa diğer avcıları uyarır.
+Kırıcı üçüncü jeneratörle uyanır. İki feneri birlikte tutarak sersemlet. Tek kişi kaldığında bir fener yeterli.
+Yasçı işaretlediğinde süre bitmeden güvenli bir sığınağa gir; süre dolduktan sonra en az 6 saniye bekle.
+Sığınakta normal avcılar seni bulamaz, ama ateş edemezsin. Pusulu sığınak ölümcüldür; önce 4. slotla dinle.
+
+BİRLİKTE OYNAMA
+Sunucu HOST COOP SESSION seçer. En fazla üç arkadaş JOIN COOP SESSION ile sunucunun ulaşılabilir IP adresini girer.
+Varsayılan bağlantı noktası 7777/UDP. Aynı bilgisayarda 127.0.0.1 kullanılabilir.
+Yerel ağ, mevcut bir sanal LAN veya UDP tüneli desteklenir. Dış bağlantı adresini ilgili ağ belirler.
+Herkes adını ve rengini seçip READY düğmesine basar. Sunucu da hazır olunca START SHIFT etkinleşir.
+Vardiya başladıktan sonra yeni katılım kapanır. Bir istemci ayrılırsa diğerleri devam eder.
+Yasçı her oyuncuyu ayrı ayrı işaretler; dolu sığınağı seçmez. Pusu bir oyuncuyu öldürürse diğerleri devam eder.
+Sunucu ayrılırsa oturum kapanır. Çevrimiçi menü oyunu durdurmaz.
+Windows'ta ayarlar ve son bağlantı bilgileri %APPDATA%\ShiftEnd04\lobby.cfg içinde saklanır.

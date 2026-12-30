@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Shift 1 active / 1 operators
+PASS walk to CCTV console
+PASS E opens CCTV
+PASS D switches camera
+PASS E closes CCTV
+PASS sprint through open west bulkhead
+PASS crouch and toggle flashlight
+PASS turn and aim at storage fuse
+PASS collect fuse using E
+Control failures=0

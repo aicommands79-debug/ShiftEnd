@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Watch · Yaratık arşivi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eeeae3;background:#080e10;font:16px/1.55 "Segoe UI",sans-serif}
+main{width:min(1460px,93%);margin:0 auto 5rem}header,nav,.line{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+header{padding:30px 0 18px;border-bottom:1px solid #354445}
+small,.id,nav,a,button{font:600 13px/1.35 Consolas,monospace;letter-spacing:.075em;color:#ff935d;text-transform:uppercase}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,6vw,79px);line-height:1.16;letter-spacing:-.05em;margin:28px 0 14px}
+p{color:#b3c3c2;max-width:75ch}a{text-decoration:none}a:hover{color:white}b{color:#eeeae3}
+nav{padding:17px 0;background:#080e10ed;position:sticky;top:0;z-index:1;border-block:1px solid #354445;margin:28px 0}
+button{border:1px solid #455355;padding:10px 16px;color:#d3dfdd;background:none;cursor:pointer}
+button[aria-pressed=true]{color:#111617;background:#ff9257;border-color:#ff9257}button:hover{border-color:#ffc8aa}
+section{margin:32px auto 40px;scroll-margin-top:85px}h2{font-size:28px;letter-spacing:-.025em}.id{margin-right:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:15px 0}
+figure{margin:0}figcaption{display:flex;justify-content:space-between;margin:10px 0 4px;color:#c7d8d6}
+img,video{display:block;width:100%;aspect-ratio:16/9;background:#10191c}img{cursor:zoom-in}
+video{max-width:1050px;margin:18px auto 0}details{padding:18px 0;border-top:1px solid #374344}summary{cursor:pointer;font-weight:700;color:#7edbce}
+article{margin:52px 0 18px;border-left:3px solid #ff9257;padding-left:22px}
+article p{margin-top:12px}dialog{border:0;padding:0;background:#0b1215;width:min(96vw,1600px);color:white}
+dialog::backdrop{background:#000e}dialog img{max-height:84vh;object-fit:contain;cursor:zoom-out}dialog .line{padding:7px 16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:6px}nav{position:static}h2{font-size:23px}button{padding:9px 10px}p{font-size:15px}header{gap:6px}}
+.all{display:grid;grid-template-columns:1fr 1fr;padding:18px 24px 28px;background:#080e10;gap:23px}
+.all section{margin:0;min-width:0}.all h2{font-size:24px}.all .id{font-size:16px}
+.all .grid{gap:4px;margin:8px 0 0}.all p,.all figcaption,.all small{display:none}
+.all:before{content:"USV-04     /     NIGHT WATCH                                        OYUN     +     JUMPSCARE";white-space:pre;grid-column:1/-1;padding:0 0 14px;border-bottom:1px solid #365052;font:700 17px Consolas,monospace;color:#71d2c3;letter-spacing:2px}
+@media(max-width:1000px){.all{grid-template-columns:1fr;padding:8px}.all:before{white-space:normal;font-size:13px}.all .grid{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<header><small>SHIFT END &nbsp; / &nbsp; SECTOR 04</small><small style="color:#89d8c9">NIGHT WATCH &nbsp; • &nbsp; 08 KAYIT</small></header>
+<h1>Yaratık arşivi</h1>
+<p>Godot’ta oyuncu kamerasından alınmış kayıtlar. Çekim için yaratıklar koridorlara yerleştirildi ve her birinin yakın planı ayrıca tetiklendi. Görüntüleri büyütmek için seç.</p>
+<nav><div><button id="attack" aria-pressed="true">Oyun ve jumpscare</button> <button id="compare" aria-pressed="false">Önce ve sonra</button> <button id="all" aria-pressed="false">Tümünü gör</button></div><a href="#video">Sesli video ↓</a><a href="#review">Değerlendirme ↓</a></nav>
+<div id="records"></div>
+<section id="video"><h2>8 karşılaşma</h2><p>Video ani sesler ve yakın plan saldırılar içerir. Oynatma otomatik başlamaz.</p>
+<video controls preload="metadata" poster="blind_stalker.png" src="Night-Watch.mp4"></video></section>
+<article id="review"><small>OYUN DEĞERLENDİRMESİ</small>
+<h2>7 / 10 → 8 / 10</h2>
+<p><b>En güçlü taraf</b> &nbsp; Sis görüşü kısıtlarken yaklaşan tehlikeyi seslerden anlamak mümkün. Özellikle Kör Avcı karşısında koşmakla sessiz kalmak arasında gerçek bir seçim var.</p>
+<p><b>Yeni sürümde</b> &nbsp; Gözetleyici artık kablo kanalının altından izliyor. Pas Zalimi’nin çatallı boynuzları Kırıcı’dan ayrılmasını kolaylaştırıyor. Sekiz farklı yakın planın giriş yönleri, süreleri ve sesleri değişiyor. Tehlike arttığında oyun görüşü hemen geri veriyor.</p>
+<p><b>Hâlâ zayıf kalan taraf</b> &nbsp; Bazı koridorlar aynı duvar parçalarını tekrarlıyor. Bölgeye bağlı korkutmalar ikinci oynayışta tahmin edilebiliyor. Yakın planda özellikle metal maskelerin köşeli yapısı belirgin.</p>
+</article>
+</main>
+<dialog id="zoom"><div class="line"><span></span><button>Kapat ×</button></div><img alt=""></dialog>
+<script>
+const items=[
+["mimic_warden","Taklitçi","Kamera hattı","Ekip rengini taklit eden vizörün altından çıkan dişlere dikkat et. Işığı üzerinde uzun süre tutarsan saldırır."],
+["blind_stalker","Kör Avcı","Pompa rölesi","Koşu ve jeneratör seslerini takip eder. Feneri kapatıp eğilerek uzaklaş."],
+["ceiling_watcher","Gözetleyici","Üst kablo labirenti","Kırmızı merceği kablo kanalının altında ara. Üzerine ışık tuttuğunda çevredeki avcıları çağırır."],
+["breacher","Kırıcı","Sancak balastı","Üçüncü jeneratör çalışınca uyanır. Kalabalık ekipte iki fenerin ışığını birleştirerek durdurabilirsin."],
+["hull_crawler","Gövde Sürüngeni","İskele balastı","Yere yakın ilerler. Çenesi açıldığında nişanı aşağı çek ve dar geçitte geri çekilmek için yer bırak."],
+["rust_brute","Pas Zalimi","Acil güç bölmesi","Boynuzlar, göğsündeki diş halkası ve pistonlu çekiç onu ele verir. Yavaş yürür ama yakından tehlikelidir."],
+["skitter","Skitter","Alt güverte","Ayak hizasından sıçrar. Flaşla sersemletip avladığında kitin kazanırsın."],
+["matriarch","Matriarch","Karantina kapısı","Kırmızı çekirdek hücum işaretidir. Yana kaç ve zırhını Echo ile kır. Çekirdek maviye dönünce normal mermiler de işler."]
+]
+const root=document.querySelector('#records'), zoom=document.querySelector('#zoom')
+function gallery(before,compact=false){
+ root.classList.toggle('all',compact)
+ document.querySelector('#all').setAttribute('aria-pressed',compact)
+ document.querySelector('#attack').setAttribute('aria-pressed',!before&&!compact)
+ document.querySelector('#compare').setAttribute('aria-pressed',before)
+ root.innerHTML=items.map(([id,name,zone,detail],i)=>{
+ const pair=before?[[`before/${id}`,'Önceki sürüm'],[id,'Night Watch']]:[[id,'Oyunda'],[id+'_impact','Jumpscare']]
+ return `<section><div class="line"><h2><span class="id">0${i+1}</span>${name}</h2><small>Jumpscare &nbsp; / &nbsp; ${zone}</small></div><div class="grid">${pair.map(([src,txt])=>`<figure><a href="${src}.png"><img loading="lazy" alt="${name} · ${txt}" src="${src}.png"></a><figcaption>${txt}</figcaption></figure>`).join('')}</div><p>${detail}</p></section>`
+ }).join('')
+}
+document.querySelector('#attack').onclick=()=>gallery(false)
+document.querySelector('#compare').onclick=()=>gallery(true)
+document.querySelector('#all').onclick=()=>gallery(false,true)
+root.addEventListener('click',e=>{
+ const link=e.target.closest('a')
+ if(!link||!zoom.showModal)return
+ e.preventDefault()
+ const img=link.querySelector('img')
+ zoom.querySelector('img').src=link.href
+ zoom.querySelector('img').alt=img.alt
+ zoom.querySelector('span').textContent=img.alt
+ zoom.showModal()
+})
+zoom.onclick=()=>zoom.close()
+gallery(false)
+</script>
+</html>

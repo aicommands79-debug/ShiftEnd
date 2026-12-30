@@ -1,0 +1,70 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward Mobile - Using Device #1: Intel - Intel(R) RaptorLake-S Mobile Graphics Controller
+
+Connected peer 1035943680
+PASS  roster ready
+Shift 1 active / 2 operators
+PASS  launched
+PASS  local and remote spawns
+PASS  network all-down
+Shift 2 active / 2 operators
+PASS  all peers resume retry
+PASS  roster survives retry
+PASS  client flashlight replicated on host
+PASS  host flashlight toggled
+Display vsync=0 engine_limit=0 screen_hz=165.0
+RENDER frames=242 average_fps=69.0 frame_ms_95=23.052 frame_ms_99=24.461 draws=78.0 objects=248.0 physics_hz=60 physics_ms=1.318
+PASS  25-second downed state
+PASS  co-op revive
+PASS  host AI decisions
+PASS  terminal CCTV
+PASS  battery cache
+PASS  swap battery
+PASS  drop battery
+PASS  fuse available 0
+PASS  fuse available 1
+PASS  fuse available 2
+PASS  fuse available 3
+PASS  fuse available 4
+PASS  fuse available 5
+PASS  all fuses collected
+PASS  generator in reach 0
+PASS  generator stage 1
+PASS  generator in reach 1
+PASS  generator stage 2
+PASS  generator in reach 2
+PASS  generator stage 3
+PASS  generator in reach 3
+PASS  generator stage 4
+PASS  power and inventory synchronized
+Disconnected peer 1035943680
+PASS  remote leaves without resetting shift
+PASS  progress retained
+PASS  extraction completed
+PASS  8 second hold
+Shift 3 active / 1 operators
+PASS  fresh attempt
+PASS  all down ends shift
+Shift 4 active / 1 operators
+PASS  retry after wipe
+PASS  clean menu return
+HOST CHECKS COMPLETED failures=0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Connected peer 1
+PASS  joined ENet lobby
+Shift 1 active / 2 operators
+PASS  launched
+PASS  local and remote spawns
+PASS  network all-down
+Shift 2 active / 2 operators
+PASS  all peers resume retry
+PASS  roster survives retry
+PASS  both lights synchronized
+PASS  AI network snapshots
+PASS  fuse progress replicated
+PASS  four cranks replicated
+PASS  shared inventory and power
+CLIENT CHECKS COMPLETED failures=0
+

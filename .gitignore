@@ -1,0 +1,12 @@
+.godot/
+build/
+*.tmp
+*.log
+__pycache__/
+*.blend1
+
+# Local transcripts and signing material
+*_KONUSMA.*
+*.keystore
+*.p12
+*.dpapi
