@@ -46,6 +46,8 @@ func _ready() -> void:
 		performance = true
 	if "--performance" in OS.get_cmdline_user_args():
 		performance = true
+	K.objective_percent = clampi(int(_cfg.get_value("settings","objective_percent",100)),90,120)
+	K.subtitle_percent = clampi(int(_cfg.get_value("settings","subtitle_percent",100)),90,120)
 	lang_tr = bool(_cfg.get_value("settings","tr",true))
 	K.S.ui_enabled = bool(_cfg.get_value("settings","ui_sound",true))
 	TranslationServer.set_locale("tr" if lang_tr else "en")
@@ -60,6 +62,8 @@ func save() -> void:
 	_cfg.set_value("profile","shade",shade)
 	_cfg.set_value("network","ip",host_ip)
 	_cfg.set_value("network","port",port)
+	_cfg.set_value("settings","objective_percent",K.objective_percent)
+	_cfg.set_value("settings","subtitle_percent",K.subtitle_percent)
 	_cfg.set_value("settings","tr",lang_tr)
 	_cfg.set_value("settings","ui_sound",K.S.ui_enabled)
 	_cfg.set_value("settings","volume",volume)
@@ -166,6 +170,7 @@ func home(message: String = "") -> void:
 	K.label(_screen,Rect2(157,279,188,49),"S E C T O R   0 4",K.HEAD,26,K.AMBER)
 	K.box(_screen,Rect2(337,294,2,21),Color("995636"))
 	K.label(_screen,Rect2(359,279,360,49),"A S H F A L L",K.HEAD,26,K.AMBER)
+	_button(527,351,407,"PART 3     /     SON YÖRÜNGE","descent",true,68)
 	var echo := _button(103,351,407,"PART 2     /     YANKI","echo",true,68)
 	echo.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	K.stripes(echo,21,27,3,K.AMBER)
@@ -186,7 +191,7 @@ func home(message: String = "") -> void:
 	_button(523,643,197,"NASIL OYNANIR" if lang_tr else "HOW TO PLAY","howto",false,46)
 	_button(1000,643,338,"GÜNCELLEMEYİ KONTROL ET" if lang_tr else "CHECK FOR UPDATES","updates",false,46)
 	K.box(_screen,Rect2(104,750,8,8),K.AMBER)
-	K.label(_screen,Rect2(126,735,760,38),"PART 1   /   1–4 PLAYERS        PART 2   /   SOLO",K.MONO,16,K.FAINT)
+	K.label(_screen,Rect2(126,735,760,38),"PART 1   /   1–4 PLAYERS        PART 2 + 3   /   SOLO",K.MONO,16,K.FAINT)
 	_error.position = Vector2(101,710 if mobile else 697)
 
 func address(message: String = "") -> void:
@@ -371,6 +376,16 @@ func pause_view() -> void:
 		return
 	K.label(_screen,Rect2(600,261,790,420),"WASD    Yürü    /    SHIFT    Koş    /    CTRL    Çömel\nE    Etkileşim    /    E Basılı    Krank / canlandır\nTAB    Gemi kaydı    /    E    Sığınağa gir/çık\nF    Fener    /    R    Yedek pil tak    /    Q    Pil bırak\nSPACE    Flaşla sersemlet    /    V    Işık dalgası\nLMB/G    Aracı kullan    /    Anahtar krankı hızlandırır\n1–4    Kemer slotları    /    C    Gizli eşyayı kullan\nX    Hayaletle keşfet    /    ESC    Kaydı/menüyü kapat\n\nKöprü kaydını bul, pompayı çalıştır, 07 dolabını bul.\nYasçısından sessizleşene dek saklan. Gücü geri getir:\n6 sigorta, V1, B1 ve dört jeneratör. Üç mührü bul.\nKarantinayı aç, Kraliçeyi öldür, çıkış kapısını aç.\n8 saniye toplanarak kaç." if lang_tr else "WASD    Move    /    SHIFT    Run    /    CTRL    Crouch\nE    Interact    /    Hold E    Crank or revive\nTAB    Ship log    /    E    Enter or leave a shelter\nF    Lamp    /    R    Load cell    /    Q    Drop cell\nSPACE    Flash to stun skitters    /    V    Light surge\nLMB or G    Use tool    /    Wrench speeds cranking\n1–4    Belt slots    /    C    Use relic\nX    Scout    /    ESC    Close feed or menu\n\nRecover the bridge log, restart the pump and find locker 07.\nHide from the Mourner until quiet. Restore power with\nsix fuses, V1, B1 and four generators. Find three seals.\nOpen quarantine and kill the Matriarch to unlock the airlock.\nRegroup for eight seconds to escape.",K.MONO,19)
 
+func _cycle_size(objective: bool) -> void:
+	var value := K.objective_percent if objective else K.subtitle_percent
+	value = 90 if value>=120 else value+10
+	if objective: K.objective_percent = value
+	else: K.subtitle_percent = value
+	save()
+	var previous := _last_page
+	settings()
+	_last_page = previous
+
 func settings() -> void:
 	if page!="licenses":
 		_last_page = page
@@ -378,6 +393,8 @@ func settings() -> void:
 	_section("AYARLAR" if lang_tr else "SETTINGS","SECTOR 04   /   PREFERENCES")
 	K.label(_screen,Rect2(894,587,444,37),"ASHFALL   /   " + str(ProjectSettings.get_setting("application/config/version")),K.MONO,18,K.FAINT,HORIZONTAL_ALIGNMENT_RIGHT)
 	_button(1038,636,300,"LİSANSLAR" if lang_tr else "LICENSES","licenses")
+	K.button(_screen,Rect2(730,290,550,56),("ASHFALL   /   HEDEF" if lang_tr else "ASHFALL   /   OBJECTIVE")+"   %d%%"%K.objective_percent,_cycle_size.bind(true))
+	K.button(_screen,Rect2(730,362,550,56),("ASHFALL   /   ALTYAZI" if lang_tr else "ASHFALL   /   SUBTITLES")+"   %d%%"%K.subtitle_percent,_cycle_size.bind(false))
 	K.button(_screen,Rect2(730,436,550,48),"DİL    /    TÜRKÇE" if lang_tr else "LANGUAGE    /    ENGLISH",func():
 		lang_tr = not lang_tr
 		TranslationServer.set_locale("tr" if lang_tr else "en")

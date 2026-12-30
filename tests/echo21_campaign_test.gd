@@ -7,8 +7,7 @@ extends SceneTree
 ## Phase B drives the controller (echo.gd): start_campaign() bypassing the
 ## title, the no-rebuild/no-teleport layer shifts, movement locked during
 ## clips and tasks, minigame-gated progression, the lure→trap→boss sequence
-## and versioned fresh/checkpoint saves. Phase B is skipped with a reason
-## while a worker-owned dependency (world/hud/walker) does not parse.
+## and versioned fresh/checkpoint saves. Missing dependencies fail the suite.
 
 const StoryScript := preload("res://scripts/echo_story.gd")
 const LayoutScript := preload("res://scripts/echo_layout.gd")
@@ -24,27 +23,6 @@ var travels: Array = []
 var checks := 0
 var failures := 0
 var phase_b := "skipped"
-
-class BossStub extends Node3D:
-	## Stands in for echo_hunt.gd’s hangar_boss with the contracted
-	## semantics: take_hit() only lands once the trap opened the weakness.
-	signal strike(amount: float)
-	signal sound(id: String, pos: Vector3)
-	signal warp_requested(pos: Vector3)
-	var kind := "hangar_boss"
-	var health := 500.
-	var trapped := false
-	var danger := 0.
-	var warning := ""
-	var stun := 0.
-	var lured := 0.
-	func heard(_p: Vector3, _decoy := false) -> void: pass
-	func tick(_dt: float, _player: Vector3, _visible: bool, _clear: bool) -> void: pass
-	func enable_boss_trap(enable: bool) -> void: trapped = enable
-	func take_hit(amount: float, kind: String) -> bool:
-		if not trapped: return false
-		health = maxf(0., health-(amount*.5 if kind=="flash" else amount))
-		return health <= 0.
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -421,21 +399,34 @@ func _phase_b() -> void:
 	# B5 — lure → trap → vulnerability → boss dead → board → takeoff.
 	game.story.flags = {"tunnel_exit":true,"hangar_power":true,"hangar_lure":true}
 	game.story.stage = 5
-	game._boss_hp = 500.
-	var stub = BossStub.new()
-	stub.position = Vector3(0,0,-25)
-	game.world.add_child(stub)
-	game.hunter = stub
+	var rules := preload("res://scripts/echo_hunt.gd")
+	_check(rules.hit_damage(30.,"melee")==24.,"Melee damage")
+	_check(rules.hit_damage(30.,"arc")==30.,"Arc damage")
+	_check(rules.hit_damage(30.,"flash")==30.,"Flash damage")
+	game._boss_hp = rules.BOSS_HP
+	game._hit_boss(30., "rivet")
+	_check(game._boss_hp == 300., "Fallback armor before trap")
+	var boss = preload("res://scripts/echo_hunt.gd").new()
+	boss.position = Vector3(0,0,-25)
+	game.world.add_child(boss)
+	boss.setup(game.world, "hangar_boss",boss.position,1.)
+	game.hunter = boss
 	game._hit_boss(500., "rivet")
 	_check(not game.story.has("boss_dead"), "The boss must survive before the trap opens")
-	_check(float(stub.health) == 500., "Early hits must not land")
+	_check(float(boss.health) == 300., "Early hits must not land")
 	game.story.solve("hangar_trap")
 	_check(game.story.has("hangar_trap"), "Trap must be solvable after the lure")
-	_check(bool(stub.trapped), "The trap must arm the vulnerability")
+	_check(bool(boss.boss_trapped), "The trap must arm the vulnerability")
+	game.hunter = null
+	game._hit_boss(30., "projectile")
+	_check(game._boss_hp==265.5,"Fallback rivet damage matches the real boss")
+	game.hunter = boss
 	game._hit_boss(30., "projectile")
 	_check(not game.story.has("boss_dead"), "Boss must not die from one rivet")
-	_check(float(stub.health) == 470., "Rivet damage must land once the trap is open")
-	game._hit_boss(470., "rivet")
+	_check(float(boss.health) == 265.5, "Rivet damage must land once the trap is open")
+	for i in 7: game._hit_boss(30., "rivet")
+	_check(not game.story.has("boss_dead"), "Eight hits leave 24 HP")
+	game._hit_boss(30., "rivet")
 	_check(game.story.has("boss_dead"), "Empty health must kill the boss")
 	_check(game.hunter == null, "The fallen boss must be cleared")
 	game.skip_clip()
@@ -531,6 +522,25 @@ func _phase_b() -> void:
 	if dir:
 		dir.remove("echo21_campaign_test.cfg")
 		dir.remove("echo21_campaign_old.cfg")
+	await process_frame
+	await process_frame
+	var baseline := get_node_count()
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	for cycle in 3:
+		var repeat = script.new()
+		root.add_child(repeat)
+		repeat.start_campaign()
+		await process_frame
+		for stage in [2,3,4,5]:
+			repeat.skip_clip()
+			repeat._travel(stage)
+			await process_frame
+		repeat.cleanup()
+		await process_frame
+		await process_frame
+		print("Cycle ",cycle+1," nodes=",get_node_count()," orphans=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+		_check(get_node_count()<=baseline,"No scene node accumulation")
+		_check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)<=orphans,"No orphan accumulation")
 	phase_b = "run"
 
 func _run() -> void:
@@ -540,5 +550,6 @@ func _run() -> void:
 		return
 	_phase_a()
 	await _phase_b()
+	_check(phase_b=="run","Integration phase must finish")
 	print("Echo21 campaign: ",checks," checks, ",failures," failures, integration ",phase_b)
 	quit(1 if failures else 0)

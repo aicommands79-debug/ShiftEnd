@@ -44,6 +44,7 @@ var _key := OmniLight3D.new()
 var _models: Array[Node3D] = []
 var _fx: ShaderMaterial
 var _image := TextureRect.new()
+var _shadow := ColorRect.new()
 var _shade := ColorRect.new()
 var _voice: AudioStreamPlayer
 
@@ -93,10 +94,23 @@ func setup(layer: CanvasLayer, post: ColorRect) -> void:
 			rig.rotation.y = PI
 		rig.hide()
 		_models.append(rig)
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color("010307e0"),Color("01030700")])
+	var ramp := GradientTexture2D.new()
+	ramp.gradient = gradient
+	ramp.fill_from = Vector2(0,.5)
+	ramp.fill_to = Vector2(.5,.5)
+	var edge := TextureRect.new()
+	edge.texture = ramp
+	edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shadow.color = Color.TRANSPARENT
+	_shadow.add_child(edge)
 	_shade.color = Color("030609")
 	_image.texture = _stage.get_texture()
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	for control: Control in [_shade,_image]:
+	for control: Control in [_shadow,_shade,_image]:
 		layer.add_child(control)
 		layer.move_child(control,post.get_index())
 		control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -121,6 +135,7 @@ func _end() -> void:
 		_animators[face].stop()
 	_models[face].hide()
 	_image.hide()
+	_shadow.hide()
 	_shade.hide()
 	_fx.set_shader_parameter("shock",0.0)
 	face = -1
@@ -194,6 +209,9 @@ func _trigger(event: String, which: int) -> void:
 		animator.seek(0.0,true)
 	_key.light_color = Color(shot[7])
 	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var approach: Vector2 = shot[3]
+	(_shadow.get_child(0) as TextureRect).flip_h = approach.x*_side+_slant>0.
+	_shadow.visible = event=="passage" and intensity==Intensity.FULL
 	_shade.show()
 	_animate(0.0)
 
@@ -250,5 +268,6 @@ func _animate(dt: float) -> void:
 	_key.position = Vector3(-.38+.18*rush,aim.x+.21,-aim.y-.16)
 	_key.light_energy = (.99+kick*10.0)*fade
 	_image.modulate.a = fade*(.63 if soft else 1.0)
+	_shadow.modulate.a = smoothstep(-float(shot[4]),-.06,t)*(1.-smoothstep(-.06,.04,t))
 	_shade.modulate.a = smoothstep(-float(shot[4]),-.015,t)*(.28 if soft else .85)*fade
 	_fx.set_shader_parameter("shock",0.0 if soft else rush*fade)

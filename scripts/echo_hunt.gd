@@ -66,7 +66,7 @@ func setup(world: World, species: String, spawn: Vector3, delay: float) -> void:
 	actor = cast
 	if _is_boss:
 		actor.scale = Vector3.ONE * 1.85
-		health = 300.
+		health = BOSS_HP
 		max_health = health
 	_create_hit_area()
 	if not _is_boss:
@@ -468,17 +468,19 @@ func warp_to(pos: Vector3) -> void:
 	_repath = 0.0
 	_warp_timer = 0.0
 
+const BOSS_HP := 300.0
+
+static func hit_damage(amount: float, weapon: String) -> float:
+	var factor := 1.15 if weapon == "rivet" else (.8 if weapon == "melee" else 1.)
+	return maxf(0.,amount)*factor
+
 func take_hit(amount: float, weapon := "rivet") -> bool:
 	if amount <= 0.0 or dead:
 		return dead
 	if _is_boss and not boss_trapped:
 		return false # The warden shrugs everything off until its trap is armed.
-	var damage := amount
-	if weapon == "rivet":
-		damage *= 1.15
-	elif weapon == "melee":
-		damage *= 0.8
-	elif weapon == "arc":
+	var damage := hit_damage(amount,weapon)
+	if weapon == "arc":
 		stun = maxf(stun, 1.6)
 	health = maxf(0.0, health - damage)
 	if health <= 0.0:

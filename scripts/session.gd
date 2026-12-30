@@ -3,6 +3,7 @@ extends Node
 const Menu := preload("res://ui/menu.gd")
 const Echo := preload("res://scripts/echo.gd")
 var echo_game: Echo
+var descent: Node3D
 const Touch := preload("res://ui/touch.gd")
 var touch: Touch
 const Operator := preload("res://scripts/operator.gd")
@@ -29,7 +30,11 @@ var _leaving: bool = false
 @onready var squad: Node3D = $Squad
 @onready var spawner: MultiplayerSpawner = $Spawner
 
+var _quitting := false
+
 func _ready() -> void:
+	if get_tree().current_scene==self and not menu.mobile:
+		get_tree().auto_accept_quit = false
 	if menu.mobile:
 		get_tree().quit_on_go_back = false
 	# Client inputs end at the host. Only the host distributes state and
@@ -54,6 +59,8 @@ func _ready() -> void:
 	if OS.has_feature("editor") and OS.get_cmdline_user_args().has("--qa"):
 		var test: Node = (load("res://tests/exercise.gd") as Script).new()
 		add_child(test)
+	elif "--descent" in OS.get_cmdline_user_args():
+		handle.call_deferred("descent")
 	elif "--echo" in OS.get_cmdline_user_args():
 		handle.call_deferred("echo")
 	elif "--solo" in OS.get_cmdline_user_args():
@@ -97,7 +104,13 @@ func _input(event: InputEvent) -> void:
 		handle("fullscreen")
 
 func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready() and get_tree().current_scene==self:
+		_quit()
+		return
 	if what not in [NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		return
+	if descent and what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		descent.pause()
 		return
 	if echo_game and what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		echo_game.pause()
@@ -110,6 +123,9 @@ func _notification(what: int) -> void:
 		_pause()
 
 func _back() -> void:
+	if descent:
+		descent.back()
+		return
 	if _part1_clip:
 		_part1_clip.skip()
 		return
@@ -143,6 +159,8 @@ func _pause() -> void:
 
 func handle(id: String) -> void:
 	match id:
+		"descent":
+			if stage=="home": _open_descent(false)
 		"echo":
 			if stage=="result" and multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 				_leave("")
@@ -221,8 +239,14 @@ func _host(solo: bool) -> void:
 		menu.lobby()
 
 func _quit() -> void:
-	_ambience.stop()
-	await get_tree().create_timer(.12).timeout
+	if _quitting: return
+	_quitting = true
+	# Let the mixer release active playback before destroying the audio graph.
+	get_tree().paused = true
+	for type in ["AudioStreamPlayer","AudioStreamPlayer3D","AudioStreamPlayer2D"]:
+		for source in get_tree().root.find_children("*",type,true,false):
+			source.stop()
+	await get_tree().create_timer(.15,true,false,true).timeout
 	get_tree().quit()
 
 func _connect_to_host() -> void:
@@ -447,6 +471,7 @@ func _open_echo(campaign: bool, gear := {}) -> void:
 	_ambience.volume_db = -80
 	echo_game = Echo.new()
 	add_child(echo_game)
+	echo_game.launch_complete.connect(_open_descent.bind(true),CONNECT_DEFERRED)
 	echo_game.leave.connect(_finish_echo,CONNECT_DEFERRED)
 	echo_game.preferences.connect(_echo_settings)
 	echo_game.setup(menu)
@@ -478,3 +503,25 @@ func _campaign_transition() -> void:
 	cine.queue_free()
 	_leave("",false,true)
 	_open_echo(true,gear)
+
+func _open_descent(campaign: bool) -> void:
+	if descent: return
+	if campaign:
+		if not echo_game: return
+		echo_game.cleanup()
+		echo_game=null
+	stage="descent"
+	menu.clear()
+	_ambience.volume_db=-80
+	descent=preload("res://scripts/descent.gd").new()
+	add_child(descent)
+	descent.leave.connect(_finish_descent,CONNECT_DEFERRED)
+	descent.setup(menu,campaign)
+
+func _finish_descent() -> void:
+	if not descent: return
+	descent.queue_free()
+	descent=null
+	stage="home"
+	_ambience.volume_db=-12
+	menu.home()

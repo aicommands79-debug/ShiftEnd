@@ -1,5 +1,8 @@
 extends RefCounted
 
+static var objective_percent := 100
+static var subtitle_percent := 100
+
 const DISPLAY := preload("res://ui/fonts/Anton-Regular.ttf")
 const HEAD := preload("res://ui/fonts/BarlowCondensed-SemiBold.ttf")
 const MONO := preload("res://ui/fonts/ShareTechMono-Regular.ttf")

@@ -10,7 +10,7 @@ for ($i=0; $i -lt $Count; $i++) {
         $mode = @('--audio-driver','Dummy','--no-focus','--disable-vsync','--max-fps','60','--resolution','1280x720')
         if ($MobileGpu -ge 0) { $mode += @('--rendering-method','mobile','--gpu-index',"$MobileGpu") }
     }
-    $options = $mode+@('--path','.','--quit-after','10800','--','--qa')
+    $options = $mode+@('--path','.','--quit-after','18000','--','--qa')
     if ($i -ne 0) { $options += '--client' }
     if ($Count -eq 4) { $options += '--four' }
     if ($Regroup -and $Count -gt 1) { $options += '--regroup' }
@@ -27,7 +27,7 @@ for ($i=0; $i -lt $Count; $i++) {
 }
 $passed = $true
 for ($i=0; $i -lt $Count; $i++) {
-    if (!$processes[$i].WaitForExit(150000)) { throw "Timeout on peer $i" }
+    if (!$processes[$i].WaitForExit(310000)) { throw "Timeout on peer $i" }
     $out = Get-Content "$logs/run$i.log" -Raw
     $err = Get-Content "$logs/run$i.err" -Raw
     Write-Output $out

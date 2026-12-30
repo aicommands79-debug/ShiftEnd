@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 
 const Operator := preload("res://scripts/operator.gd")
 const Hunters := preload("res://scripts/hunters.gd")
@@ -448,7 +448,8 @@ func _process(dt: float) -> void:
 	_heart.volume_db = lerpf(_heart.volume_db,-5.0 if me.hp_state==1 else heartbeat,minf(1,dt*6))
 	_heart.pitch_scale = 1.+alert*.52
 	_score.volume_linear = move_toward(_score.volume_linear,.58*smoothstep(.35,.93,alert),dt*.22)
-	_focus.visible = arrived and me.shelter<0 and me.hp_state==0 and feed<0
+	var guide_turn := not arrived and brood.phase in [Phase.PUMP,Phase.LOCKER] and guide.is_finite() and me.position.distance_to(guide)<10.
+	_focus.visible = (arrived or guide_turn) and me.shelter<0 and me.hp_state==0 and feed<0
 	if me.carried:
 		_focus.visible = true
 		_focus.position = me.eye_pos()+me.beam_dir()*.6
@@ -457,7 +458,7 @@ func _process(dt: float) -> void:
 	elif _focus.visible:
 		_focus.position = guide.lerp(me.eye_pos(),.16)
 		_focus.light_color = Color.WHITE if me.marked>=0 else Color("92dfff")
-		_focus.light_energy = (2.7 if me.marked>=0 else 1.38) + .24*sin(elapsed*4.)
+		_focus.light_energy = (.85 if guide_turn else 2.7 if me.marked>=0 else 1.38) + .24*sin(elapsed*4.)
 
 func _physics_process(dt: float) -> void:
 	if active and multiplayer.is_server():
@@ -547,7 +548,7 @@ func _physics_process(dt: float) -> void:
 	if power==4 and _timer>.1:
 		_timer = 0
 		if multiplayer.get_peers().size()>0:
-			_clock.rpc(extraction)
+			_clock.rpc(extraction,memories.cooldown,memories.interval,memories.blocked_by)
 	if surge_state == 2:
 		_surge_timer += dt
 		if _surge_timer >= 0.25:
@@ -623,7 +624,8 @@ func _guide() -> void:
 				objective = "Start generator G%d" % (g+1)
 				station = GEN+g
 			elif not memories.complete:
-				objective = "Investigate the swarm"
+				objective = "Sinyali bekle" if TranslationServer.get_locale().begins_with("tr") else "Wait for the signal"
+				objective_detail = memories.signal_status()
 				goal = Bunker.RELAY
 			elif not depth.forged:
 				objective = depth.objective()
@@ -728,7 +730,10 @@ func _guide() -> void:
 	guide.y += .65
 
 @rpc("authority","call_remote","unreliable_ordered",2)
-func _clock(seconds: float) -> void:
+func _clock(seconds: float, remaining: float, duration: float, reason: int) -> void:
+	memories.cooldown = remaining
+	memories.interval = duration
+	memories.blocked_by = reason
 	extraction = seconds
 
 func damage_operator(pid: int, amount := 50) -> void:
@@ -851,6 +856,8 @@ func prompt() -> String:
 			if brood.exit_ready(): return "REGROUP AT AIRLOCK"
 			return "QUARANTINE   /   KILL THE MATRIARCH" if power==4 else "EXIT LOCKED   /   RESTORE POWER"
 		"relay":
+			if power==4 and brood.phase==Phase.HUNT and not memories.complete:
+				return "Otomatik · E gerekmez" if TranslationServer.get_locale().begins_with("tr") else "Automatic · No input needed"
 			if brood.phase == Phase.PUMP: return "E    /    RESTART PUMP RELAY"
 			if brood.phase == Phase.PURSUIT:
 				return "E    /    ARM PULSE TRANSMITTER" if brood.in_pulse_range() else "LURE THE MATRIARCH CLOSER    /    24 M"

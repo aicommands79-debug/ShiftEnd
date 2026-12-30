@@ -1,21 +1,35 @@
-SHIFT END    /    YANKI + ASHFALL    /    2.0.0
-PART 2 tek oyunculu. PART 1 tek oyunculu veya 2–4 kişilik ekip.
+SHIFT END    /    SON YÖRÜNGE + YANKI + ASHFALL    /    3.0.0
+PART 2 ve PART 3 tek oyunculu. PART 1 tek oyunculu veya 2–4 kişilik ekip.
 
 BAŞLATMA
-Windows'ta ShiftEnd-2.0.0-Windows-x64.exe tek başına çalışır.
+Windows'ta ShiftEnd-3.0.0-Windows-x64.exe tek başına çalışır.
 Ana menüde BÖLÜM 2 / YANKI satırını seç. Yeni hikâye ile başla.
-PART 1'i bitirmen gerekmez. İlk oyunda tek başına kaçtıysan sonuç ekranından da geçebilirsin.
+PART 1'i bitirmen gerekmez. İlk bölümde tahliye tamamlanınca YANKI otomatik başlar. Ekipteki her oyuncu kendi başına devam eder.
 AYARLAR menüsünden dili, görüntü kalitesini, film efektini, ana sesi, arayüz seslerini ve bakış hassasiyetini ayarlayabilirsin.
+
+PART 3    /    SON YÖRÜNGE
+KALKIŞ sonrasında İmbat’a geçersin. Ana menüden PART 3 ile doğrudan başlayabilir veya kontrol noktasından dönebilirsin.
+Yeni Yolculuk, üçüncü bölümün önceki kaydını değiştirir.
+Dünya’ya 60 dakika var. Sinematiklerde ve duraklatmada süre işlemez. Esc veya II ile duraklat. Ara sahneleri ATLA ile geçebilirsin.
+İlk altı dakika ekiple eğitim yaparsın. Paneldeki sayıları 1–4 veya ekrandaki düğmelerle gir.
+Yörüngede soldan sağa, ısı kalkanında sağdan sola oku. Frenlemede her sayıya bir ekle, 4 yerine 1 kullan. İniş takımında okları eşleştir.
+Hareket sensörleri ücretsiz. Kamera açmak için ilgili düğmeye bas, aynı düğmeye tekrar basarak kapat.
+Sol kapıdaki yaratığa ışık tut. Sağ kapıyı kapatınca hareket başka hatta kayar. Tavana üst ışık, zemine ızgara kullan.
+Enerji yenilenmez. Kapağı erken açmak için tekrar bas. Güç kesilirse dokuz saniye içinde acil kolu çek.
+İnişe 20 dakika kala W ile kanalda ilerle. E ile ızgaraları aç. Güvertede WASD ve fareyi kullan.
+Mobilde sol bölgeyi sürükleyerek yürü, sağ bölgeyi sürükleyerek bak. İşlem düğmeleri ekranda.
+TAB ile hedef değiştir. Köprü, reaktör ve kargoya git. İki mandalı açıp parçayı E ile al. Üçünü de kapsüle tak.
+Q ile yem bırak. F ile basınç tuzağı kur. Avcı yaklaşmadan oradan uzaklaş.
+İnişe 10 dakika kala tahliye penceresi açılır. Telsizi dikkatle dinle. Son uyarıdan sonra 90 saniyen var.
 
 PART 2    /    YANKI
 USV-04'ten ayrıldıktan on yedi dakika sonra Kıyı'ya yanaşıyorsun.
-İlk hedefin Kabul salonundaki turuncu tulumlu Derya. Konuşurken verdiğin yanıtlar,
-incelediğin eşyalar ve kime güvendiğin üç farklı sonun hangilerine ulaşacağını belirler.
+İlk hedefin Kabul salonundaki turuncu tulumlu Derya. KALKIŞ sahnesinden sonra SON YÖRÜNGE otomatik başlar.
 
 WASD yürü, fareyle bak, Shift ile koş, Ctrl ile sessizce çömel. F el feneri.
 E ile konuş, kayıtları incele veya aygıtları kullan. Seçenekleri tıkla ya da numaralarına bas.
 TAB veya mobilde HARİTA ile el terminalini aç. Oyun durur. Sekmelere dokun veya sağ ve sol oklarla geçiş yap.
-HARİTA yakın odaları açar. Yeşil nokta konumunu, üzerindeki çizgi bakış yönünü gösterir. Keşif alanındaki hedef oda turuncudur.
+HARİTA yakın odaları açar. Yeşil nokta konumunu, üzerindeki çizgi bakış yönünü gösterir. Keşif alanındaki hedef oda turuncudur. Uzak hedefin yönü ve mesafesi haritanın kenarında görünür.
 GÖREVLER bölümünde aktif hedefi ve tamamladığın adımları görürsün. TAB veya Esc ile terminali kapat.
 İstasyonun ekranına yaklaş ve E tuşuna bas. Esc ile çıkarsan bulmaca aynı oturumda kaldığın yerden devam eder.
 Q ile baktığın yere ses yemi at. Boşluk veya sol tıkla yakınındaki yaratığı flaşla sersemlet.
@@ -25,8 +39,8 @@ Ani korku efektlerini SETTINGS içindeki JUMPSCARES seçeneğiyle azaltabilir ve
 
 Yeni bölgeye geçerken ve önemli etkileşimlerden sonra oyun kendiliğinden kaydedilir.
 Ana menüye döndüğünde PART 2 / YANKI içinden Devam et seçeneğini kullan.
-Ölürsen son kayda dönersin. Son kararın ardından kaydın korunur.
-Yeni hikâyeyi onaylamak önceki ilerlemenin üzerine yazar. Keşfettiğin sonlar korunur.
+Ölürsen son kayda dönersin.
+Yeni hikâyeyi onaylamak önceki ilerlemenin üzerine yazar.
 
 PART 1    /    ASHFALL
 Tek başına oynamak için PART 1 / SOLO SHIFT'i seç. Ekip kurmak için aşağıdaki adımlara bak.
@@ -124,7 +138,9 @@ Her sigorta için E'ye bas. Ardından E'yi basılı tutarak jeneratörü çalı�
 kolu yaklaşık 1,8 kat hızlı çevirirsin.
 
 KARANTİNA VE TAHLİYE
-Dört jeneratör ve üç mühür parçası hazırken orta güvertede pompa koridorunun sonundaki karantina kapısına git.
+Dört jeneratörü çalıştırdıktan sonra sinyal otomatik çözülür. Rölede E tuşuna basman gerekmez.
+Ekipten biri saklanıyorsa güvenli olduğunda çıkmalı. Anıları tamamla, D-21 üret ve üç mührü topladıktan sonra karantinaya git.
+AYARLAR bölümünde ASHFALL hedef ve altyazı boyutlarını ayrı ayrı değiştirebilirsin.
 3–5 tüp topla, rehberi asansöre kadar izle. −21’de üç parçayı bul ve merkezde D-21 üret. Geri dönüp karantinayı aç.
 Kapıdan geçince hayalet seni koruyarak sürünün içinden taşır. İlk oyuncu karşıya vardığında Matriarch uyanır.
 • Kraliçeye yalnızca 3. slottaki D-21 hasar verir. Düştüğünde rehberin seni korur.

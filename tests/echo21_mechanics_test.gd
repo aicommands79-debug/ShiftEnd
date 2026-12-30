@@ -202,7 +202,11 @@ func _hud_tests() -> void:
 	_check(not known.has(Vector2i(1, -1)), "unexplored rooms stay undiscovered")
 	var goals: Array[Dictionary] = [{"id": "escape", "pos": Vector3(126, 0, 126), "cell": Vector2i(9, 9)}]
 	var drawn: Array[Vector2i] = hud._visible_rooms(world, known, goals)
-	_check(drawn.has(Vector2i(0, 1)) and drawn.has(Vector2i(9, 9)), "combined map draws here and the stage 5 objective")
+	_check(drawn.has(Vector2i(0, 1)) and not drawn.has(Vector2i(9, 9)), "remote objective keeps fog of war")
+	_check(hud._remote_goal(here,known,goals)==goals[0].pos,"remote marker uses station coordinates")
+	_check(not hud._remote_goal(here,{Vector2i(9,9):true},goals).is_finite(),"visible target replaces marker")
+	hud._draw_map(world,here,0.,known,goals,"TEST")
+	_check(hud.overlay.has_node("RemoteGoal"),"edge marker rendered")
 	_check(not drawn.has(Vector2i(1, -1)), "far unexplored rooms are not drawn")
 	_check(hud.STAGE_ZONES[5] != "", "stage 5 zone caption exists")
 	hud.close()

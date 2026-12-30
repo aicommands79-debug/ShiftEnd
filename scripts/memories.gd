@@ -32,6 +32,21 @@ var extras := [4,5,6,7,8,9,10]
 var mandatory := 0
 var optional := 0
 var cooldown := 75.
+var interval := 75.
+var blocked_by := 0
+
+func signal_status() -> String:
+	var tr_ui := TranslationServer.get_locale().begins_with("tr")
+	if blocked_by == 1:
+		return "Sinyal bekliyor · Saklanan oyuncu çıkmalı" if tr_ui else "Signal paused · Leave hiding"
+	if blocked_by == 2:
+		return "Sinyal bekliyor · Ekibi güvene al" if tr_ui else "Signal paused · Get the team to safety"
+	if blocked_by == 3:
+		return "Sinyal bekliyor · Kamerayı kapat" if tr_ui else "Signal paused · Close camera feed"
+	if blocked_by == 4:
+		return "Sinyal bekliyor" if tr_ui else "Signal paused"
+	return ("Sinyal otomatik çözülüyor · %d sn" if tr_ui else "Decoding automatically · %d s") % ceili(maxf(0.,cooldown)/3.)
+
 var scene := IDLE
 var age := 0.
 var english := false
@@ -110,16 +125,27 @@ func setup(owner_game: Node) -> void:
 
 func tick(dt: float) -> void:
 	if complete and optional>=3: return
-	if busy or game.locked or game.feed>=0 or game.startle.face>=0: return
-	cooldown -= dt* (3. if game.power==4 and not complete else 1.)
-	if cooldown>0.: return
+	blocked_by = 0
+	if busy or game.locked or game.feed>=0 or game.startle.face>=0:
+		blocked_by = 3 if game.feed>=0 else 4
+		return
+	if game.power!=4:
+		cooldown -= dt
+		if cooldown>0.: return
 	var alive := false
 	for p in game.squad.get_children():
-		if p.hp_state==1 or p.marked>=0 or p.doomed>0. or p.carried or p.scouting: return
+		if p.hp_state==1 or p.marked>=0 or p.doomed>0. or p.carried or p.scouting:
+			blocked_by = 2
+			return
 		if p.hp_state==0:
-			if p.shelter>=0: return
+			if p.shelter>=0:
+				blocked_by = 1
+				return
 			alive = true
 	if not alive: return
+	if game.power==4:
+		cooldown -= dt*(1. if complete else 3.)
+		if cooldown>0.: return
 	var phase: int = game.brood.phase
 	var hunt := phase==3
 	var milestones := [phase>=2,hunt and game.fuses>=3,hunt and game.power>=1,hunt and game.power>=3]
@@ -224,6 +250,7 @@ func _finish(interrupted: bool) -> void:
 	layer.hide()
 	scene = IDLE
 	cooldown = 52. if interrupted else 65.
+	interval = cooldown
 	set_process(false)
 
 func _process(dt: float) -> void:

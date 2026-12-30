@@ -1,5 +1,7 @@
-# SHIFT END 2.2.0
+# SHIFT END 3.0.0
 
-[Windows 64-bit sürümünü indir](https://github.com/aicommands79-debug/ShiftEnd/releases/download/v2.2.0/ShiftEnd-2.2.0-Windows-x64.exe) · [Android APK'yı indir](https://github.com/aicommands79-debug/ShiftEnd/releases/download/v2.2.0/ShiftEnd-2.2.0-Android.apk)
+[Windows x64](https://github.com/aicommands79-debug/ShiftEnd/releases/download/v3.0.0/ShiftEnd-3.0.0-Windows-x64.exe) · [Android APK](https://github.com/aicommands79-debug/ShiftEnd/releases/download/v3.0.0/ShiftEnd-3.0.0-Android.apk) · [Türkçe oyun rehberi](OYNA.txt)
 
-Part 1 için −21. kat, D-21 boss silahı, hayalet yetenekleri, sekiz anı ve geçmişte melodi bulmacası eklendi. Kontroller ve ipuçları için [Türkçe oyun rehberi](OYNA.txt).
+ASHFALL’da USV-04’ten kaç, YANKI’da Koro’nun izini sür ve SON YÖRÜNGE’de Dünya’ya dönmeye çalış. İlk bölüm tek başına veya 2–4 kişiyle, ikinci ve üçüncü bölümler tek oyunculu oynanır.
+
+[Yeni bölüm ve değişiklikler](RELEASE-3.0.0.md)

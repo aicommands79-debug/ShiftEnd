@@ -16,6 +16,7 @@ const CLIPS: Array[String] = [
 	"lab_reveal", "tunnel", "hangar_reveal", "boss_fall", "launch",
 ]
 
+var hud_finished := false
 var fails := 0
 var checks := 0
 
@@ -38,6 +39,7 @@ func _run() -> void:
 	_solve_with_inputs(layer)
 	await _pointer_inputs(layer)
 	await _hud_controls()
+	_check(hud_finished,"HUD checks completed without a script interruption")
 	layer.queue_free()
 	await _test_cinematics()
 	print("Echo21 tasks: %d checks, %d failures" % [checks, fails])
@@ -375,6 +377,7 @@ func _pointer_inputs(layer: Tasks) -> void:
 	_check(not layer.is_open(),"touch can cancel task")
 
 class SampleDeck extends Node3D:
+	var _visits := {}
 	var rooms := {}
 	var stations := {"derya":{"cell":Vector2i(9,0),"pos":Vector3(126,0,0)}}
 	func _init() -> void:
@@ -404,7 +407,7 @@ func _hud_controls(capture:=false) -> void:
 	root.add_child(deck)
 	for touch: bool in [false,true]:
 		var hud := HUD.new()
-		root.add_child(hud)
+		deck.add_child(hud)
 		hud.setup(touch)
 		player.inventory_changed.connect(hud.inventory)
 		hud.stage_label.text = "01   /   SIĞINAK 09    +    KIYI"
@@ -422,21 +425,19 @@ func _hud_controls(capture:=false) -> void:
 		for index in 4:
 			player.select_slot(index)
 			_check(player.held_mesh.visible and player._models.filter(func(m): return m.visible).size()==1,"one equipped tool")
-			_check(hud.inventory_slots[index].get_node("Stripe").color==hud.MINT,"inventory signal updates selected slot")
+			_check(hud._slot_ui[index]["border"].color==hud.MINT,"inventory signal updates selected slot")
 			if capture: await _shot(("touch" if touch else "desk")+str(index))
-		for x in range(-5,5): hud.discover(deck,Vector3(14*x,0,0))
+		for x in range(-5,5): deck._visits[Vector2i(x,0)] = true
 		hud.stage = 3
 		hud.chart(story,deck,Vector3.ZERO,.8)
 		await process_frame
-		_check(hud._known_rooms[1].has(Vector2i(-5,0)),"shelter discoveries survive district changes")
-		_check(not hud._known_rooms[1].has(Vector2i(9,0)),"objective marker does not reveal unvisited map")
+		_check(hud._known_cells(deck,story,Vector3.ZERO).has(Vector2i(-5,0)),"shelter discoveries survive district changes")
+		_check(not hud._known_cells(deck,story,Vector3.ZERO).has(Vector2i(9,0)),"objective marker does not reveal unvisited map")
 		if capture: await _shot("map")
 		hud.close()
 		hud.stage = 5
-		hud.discover(deck,Vector3.ZERO)
-		_check(not hud._known_rooms[5].has(Vector2i(-5,0)),"hangar has independent map")
-		hud.reset_chart()
-		_check(hud._known_rooms.is_empty(),"new game clears map")
+		deck._visits.clear()
+		_check(not hud._known_cells(deck,story,Vector3.ZERO).has(Vector2i(-5,0)),"cleared visits hide previous district")
 		hud.dialogue("DERYA    /    ACİL TIP","Kaskını çıkarma.","Bu odanın ışıkları hâlâ yanıyor. Süremiz az.\n\nKardeşim Ali’yi Sarnıç’a götürdüler. Koğuşta mavi bir bileklik bıraktı. Bulursan ona götürür müsün?",{"Söz veriyorum.":"promise","Önce havayı düzeltelim.":"decline"})
 		if capture: await _shot("dialogue")
 		if not touch: _check(root.gui_get_focus_owner()!=null,"desktop dialogue has focus")
@@ -445,6 +446,7 @@ func _hud_controls(capture:=false) -> void:
 	player.queue_free()
 	deck.queue_free()
 	await process_frame
+	hud_finished = true
 
 func _screens(layer: Tasks) -> void:
 	await _hud_controls(true)

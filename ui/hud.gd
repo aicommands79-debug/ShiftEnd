@@ -84,9 +84,14 @@ func _bar(x: float,y: float,w: float,h: float,ratio: float,col: Color) -> void:
 	draw_rect(Rect2(x,y,w,h),Color("101818d2"))
 	draw_rect(Rect2(x,y,w*clampf(ratio,0,1),h),col)
 
+func _fit(text: String, font: Font, pixels: int, width: float) -> int:
+	var measured := font.get_string_size(K.t(text),HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
+	return mini(pixels,floori(pixels*width/maxf(1.,measured)))
+
 func _subtitle() -> void:
 	if game.guide_left>0.:
-		_text(720,531,K.t("GUIDE")+"    /    "+K.t(game.guide_line),25,ROUTE,true,K.HEAD)
+		var line := K.t("GUIDE")+"    /    "+K.t(game.guide_line)
+		_text(720,550,line,_fit(line,K.HEAD,roundi(.25*K.subtitle_percent),1150),ROUTE,true,K.HEAD)
 
 func _crossing() -> void:
 	# The guide opens its mouth over the lens. Keep the corridor visible
@@ -160,10 +165,11 @@ func _draw() -> void:
 	else:
 		_text(63,93,"FUSES %d/6   •   %d HELD   /   POWER %d/4" % [game.fuses,game.bank,game.power],17,K.WHITE)
 		_text(63,118,"SEALS   %d/3    /    %s" % [b.pieces, "KEY ASSEMBLED" if b.phase>=Phase.OPEN else ("KEY READY" if b.pieces==3 else "HUNT SKITTERS")],16,GOLD)
-	if _log_left>0.:
-		var hint := ("[TAB]   " if not me.touch_enabled else "")+K.t("LOG UPDATED")
-		_text(1150 if me.touch_enabled else 1220,94,hint,19,Color(GOLD,smoothstep(0.,.55,_log_left)),true)
-	elif me.touch_enabled:
+	var quiet: bool = not game.prompt().is_empty() or me.progress>0.
+	if _log_left>0. and not quiet:
+		var hint := K.t(game.objective)
+		_text(1140 if me.touch_enabled else 1180,94,hint,_fit(hint,K.HEAD,roundi(.21*K.objective_percent),360),Color(GOLD,smoothstep(0.,.55,_log_left)),true,K.HEAD)
+	elif me.touch_enabled and not quiet:
 		_text(1150,94,"TAP LOG",18,K.FAINT,true)
 	var y := 168
 	for ally: Operator in game.squad.get_children():
@@ -242,9 +248,13 @@ func _draw() -> void:
 			var tint := RED if b.jammed else (POWER if b.charging else K.FAINT)
 			_text(720,106,("JAMMED" if b.jammed else "PULSE")+"   %03d%%" % floori(ratio*100),17,tint,true)
 			_bar(520,117,400,4,ratio,tint)
-	elif game.surge_state == 2:
+	elif game.surge_state == 2 and not (game.power==4 and b.phase==Phase.HUNT and not game.memories.complete):
 		_text(720,76,"EMERGENCY LIGHTS   /   %.1f s" % maxf(0.0, game.surge_left), 26, GOLD, true, K.HEAD)
 		_bar(522,92,396,6,game.surge_left / game.SURGE_DURATION, GOLD)
+	if game.power==4 and b.phase==Phase.HUNT and not game.memories.complete:
+		var status: String = game.memories.signal_status()
+		_text(720,65,status,_fit(status,K.HEAD,roundi(.23*K.objective_percent),560),ROUTE,true,K.HEAD)
+		_bar(530,80,380,5,clampf(1.-game.memories.cooldown/game.memories.interval,0.,1.),ROUTE)
 	if game.extraction>0:
 		_text(720,93,"EXTRACTING    /    %.1f s" % maxf(0,8.-game.extraction),30,GREEN,true,K.HEAD)
 		_bar(522,109,396,6,game.extraction/8.,GREEN)
@@ -257,7 +267,7 @@ func _draw() -> void:
 		draw_rect(Rect2(302,582,836,78),DIM)
 		draw_rect(Rect2(302,582,3,78),POWER)
 		_text(322,609,entry[0],16,POWER)
-		_text(322,640,entry[1],18,K.WHITE)
+		_text(322,640,entry[1],_fit(entry[1],K.MONO,roundi(.18*K.subtitle_percent),800),K.WHITE)
 		if me.touch_enabled:
 			draw_set_transform(Vector2.ZERO)
 	if me.marked>=0:
@@ -291,9 +301,10 @@ func _draw() -> void:
 		_text(45,686,("CROUCHED   " if me.crouching else "")+("LAMP OFF" if not me.lit else ""),16,K.FAINT)
 	if game.surge_state in [1,2]:
 		_text(319,752,"V   SURGE READY" if game.surge_state==1 else "SURGE   %.1f s" % game.surge_left,17,GOLD)
-	if not game.depth.inside and game.brood.phase<game.Brood.Phase.OPEN:
+	if not quiet and not game.depth.inside and game.brood.phase<game.Brood.Phase.OPEN:
 		_right(695,"X   "+K.t("SCOUT")+("  %d"%ceili(game.spirit.next_scout) if game.spirit.next_scout>0. else ""),16,POWER)
-	if me.relic>=0: _right(669,"C   "+K.t(game.spirit.NAMES[me.relic]),17,GOLD)
+	if not quiet and me.relic>=0: _right(669,"C   "+K.t(game.spirit.NAMES[me.relic]),17,GOLD)
+	if quiet and not _at_locker() and me.hand<Operator.Slot.RIVETER: return
 	if me.probing():
 		_right(729,"LMB   /   LISTEN",24,K.WHITE,K.HEAD)
 		_right(758,"CHECK BEFORE ENTERING" if _at_locker() else "AIM AT A SHELTER",16,GOLD)
@@ -394,7 +405,8 @@ func _logbook(b: Brood) -> void:
 	_text(177,145,"SHIP LOG",38,K.WHITE,false,K.HEAD)
 	_text(375,143,"USV-04    /    %02d RECORDS" % (b.phase+1),17,GOLD)
 	_text(1024,143,"TAP TO CLOSE" if me.touch_enabled else "LIVE   /   RELEASE TAB",20 if me.touch_enabled else 16,POWER)
-	_text(177,174,K.t(game.objective)+"   /   "+K.t(game.objective_detail),18,GOLD,false,K.HEAD)
+	var line := K.t(game.objective)+"   /   "+K.t(game.objective_detail)
+	_text(177,174,line,_fit(line,K.HEAD,roundi(.18*K.objective_percent),1080),GOLD,false,K.HEAD)
 	for i in b.phase+1:
 		var y := 207+i*41
 		draw_line(Vector2(177,y+10),Vector2(1263,y+10),Color("4e9a8445"))

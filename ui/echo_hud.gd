@@ -394,7 +394,7 @@ func chart(story: RefCounted,world: Node3D,pos: Vector3,yaw: float,journal := fa
 		for id in story.targets():
 			if world.stations.has(id):
 				var item: Dictionary = world.stations[id]
-				goals.append({"cell":item.get("cell",Vector2i(9999,9999))})
+				if item.get("cell") is Vector2i: goals.append(item)
 		_draw_map(world,pos,yaw,_known_cells(world,story,pos),goals,title)
 		K.label(overlay,Rect2(590,87,690,40),"USV-04    /    "+K.t("HARİTA"),K.MONO,21,MINT)
 	_options({"KAPAT":"close"},90,675,320)
@@ -419,12 +419,14 @@ func _draw_map(world: Node3D,pos: Vector3,yaw: float,known: Dictionary,goals: Ar
 		max_y = maxi(max_y,c.y)
 	var columns := maxi(1,max_x-min_x+1)
 	var rows := maxi(1,max_y-min_y+1)
-	var pitch := minf(186.,minf(map_rect.size.x/float(columns),map_rect.size.y/float(rows)))
+	var drawn := {}
+	for c: Vector2i in cells: drawn[c]=true
+	var target := _remote_goal(pos,drawn,goals)
+	var layout := map_rect.grow_individual(-104,-42,-104,-42) if target.is_finite() else map_rect
+	var pitch := minf(186.,minf(layout.size.x/float(columns),layout.size.y/float(rows)))
 	var room_size := Vector2(pitch*.82,pitch*.64)
 	var used := Vector2(float(columns-1)*pitch+room_size.x,float(rows-1)*pitch+room_size.y)
 	var origin := map_rect.position+(map_rect.size-used)*.5+room_size*.5
-	var drawn := {}
-	for c: Vector2i in cells: drawn[c]=true
 	for c: Vector2i in drawn:
 		var edge := origin+Vector2(c.x-min_x,c.y-min_y)*pitch
 		for delta: Vector2i in [Vector2i.RIGHT,Vector2i.DOWN]:
@@ -464,6 +466,33 @@ func _draw_map(world: Node3D,pos: Vector3,yaw: float,known: Dictionary,goals: Ar
 	you.position = dot
 	you.rotation = -yaw
 	overlay.add_child(you)
+	if target.is_finite():
+		var delta := Vector2(target.x-pos.x,target.z-pos.z)
+		var bounds := map_rect.grow_individual(-52,-22,-52,-22)
+		var start := dot.clamp(bounds.position,bounds.end)
+		var edge := Vector2(bounds.end.x if delta.x>0 else bounds.position.x,bounds.end.y if delta.y>0 else bounds.position.y)
+		var tx := (edge.x-start.x)/delta.x if absf(delta.x)>.001 else INF
+		var ty := (edge.y-start.y)/delta.y if absf(delta.y)>.001 else INF
+		var center := start+delta*minf(tx,ty)
+		var badge := K.box(overlay,Rect2(center-Vector2(49,18),Vector2(98,36)),Color("101820"))
+		badge.name = "RemoteGoal"
+		var arrow := Polygon2D.new()
+		arrow.polygon = PackedVector2Array([Vector2(11,0),Vector2(-9,-9),Vector2(-5,0),Vector2(-9,9)])
+		arrow.rotation = delta.angle()
+		arrow.position = Vector2(17,18)
+		arrow.color = Color("ffab3f")
+		badge.add_child(arrow)
+		_label(badge,Rect2(34,0,64,36),"%d m"%ceili(pos.distance_to(target)),18,arrow.color)
+
+func _remote_goal(pos: Vector3,drawn: Dictionary,goals: Array[Dictionary]) -> Vector3:
+	var best := Vector3.INF
+	for goal in goals:
+		var c: Vector2i = goal.cell
+		if drawn.has(c): continue
+		var point: Vector3 = goal.get("pos",Vector3(c.x*CELL,0,c.y*CELL))
+		if Vector2(point.x-pos.x,point.z-pos.z).length_squared()<.01: continue
+		if pos.distance_squared_to(point)<pos.distance_squared_to(best): best = point
+	return best
 
 func _known_cells(world: Node3D,story: RefCounted,pos: Vector3) -> Dictionary:
 	var known := {}
@@ -481,7 +510,7 @@ func _known_cells(world: Node3D,story: RefCounted,pos: Vector3) -> Dictionary:
 	if world.rooms.has(here): known[here]=true
 	return known
 
-func _visible_rooms(world: Node3D,known: Dictionary,goals: Array[Dictionary]) -> Array[Vector2i]:
+func _visible_rooms(world: Node3D,known: Dictionary,_goals: Array[Dictionary]) -> Array[Vector2i]:
 	var chosen := {}
 	for c: Vector2i in known: chosen[c]=true
 	

@@ -8,6 +8,7 @@ extends Node3D
 ## load() and probed with has_method/has_signal so a missing or mid-edit
 ## dependency degrades instead of breaking the campaign.
 
+signal launch_complete
 const L := preload("res://scripts/echo_layout.gd")
 const Story := preload("res://scripts/echo_story.gd")
 const Cast := preload("res://scripts/echo_cast.gd")
@@ -15,6 +16,7 @@ const Audio := preload("res://scripts/echo_audio.gd")
 const SAVE := "user://yanki.cfg"
 const SAVE_VERSION := 21
 const WORLD_PATH := "res://scripts/echo_world.gd"
+const HuntRules := preload("res://scripts/echo_hunt.gd")
 const HUNTER_PATH := "res://scripts/echo_hunt.gd"
 const WALKER_PATH := "res://scripts/echo_walker.gd"
 const HUD_PATH := "res://ui/echo_hud.gd"
@@ -35,7 +37,7 @@ signal preferences
 var world          # echo_world.gd instance (lazy; may stay null while workers edit)
 var me             # echo_walker.gd instance (lazy)
 var hud            # echo_hud.gd instance (lazy)
-var audio := Audio.new()
+var audio: Audio
 var story := Story.new()
 var hunter         # echo_hunt.gd instance or a compatible stub (lazy)
 var target := ""
@@ -98,6 +100,7 @@ func _wire() -> bool:
 	me = walker_script.new()
 	hud = hud_script.new()
 	add_child(me)
+	audio = Audio.new()
 	add_child(audio)
 	add_child(hud)
 	hud.setup(mobile)
@@ -409,10 +412,10 @@ func _boss_lurk() -> void:
 	if story.stage != 5 or hunter != null: return
 	if _hunt_script() == null: return
 	var p := _far_spawn([Vector3(0,0,-40),Vector3(10,0,-30),Vector3(-10,0,-30)])
-	_boss_hp = 500.
+	_boss_hp = HuntRules.BOSS_HP
 	if p.is_finite():
 		_spawn("hangar_boss",p,4.)
-	hud.message("HANJAR BEYİ   /   Koro’nun kalın kopyası hangarın karanlığında",4.)
+	hud.message("HANGAR BEYİ   /   Koro’nun kalın kopyası hangarın karanlığında",4.)
 
 func _shuttle_position() -> Vector3:
 	if world == null: return Vector3.INF
@@ -434,7 +437,7 @@ func _lure_boss() -> void:
 	if p.is_finite():
 		hunter.position = p
 		audio.cue("thud",p)
-	hud.message("HANJAR BEYİ   /   Yem mekiğin altında",3.)
+	hud.message("HANGAR BEYİ   /   Yem mekiğin altında",3.)
 
 func _arm_trap() -> void:
 	if hunter != null and hunter.has_method("enable_boss_trap"):
@@ -447,12 +450,12 @@ func _arm_trap() -> void:
 ## provides it; otherwise the controller keeps its own health.
 func _hit_boss(damage: float, kind: String) -> void:
 	if story.stage != 5 or not story.has("hangar_trap") or story.has("boss_dead"): return
-	var mapped := kind if kind=="flash" else "rivet"
+	var mapped := "rivet" if kind=="projectile" else kind
 	var dead := false
 	if hunter != null and hunter.has_method("take_hit"):
 		dead = hunter.take_hit(damage,mapped)
 	else:
-		_boss_hp = maxf(0.,_boss_hp-damage*(.5 if kind=="flash" else 1.))
+		_boss_hp = maxf(0.,_boss_hp-HuntRules.hit_damage(damage,mapped))
 		dead = _boss_hp<=0.
 	if dead and not story.has("boss_dead"):
 		story.mark("boss_dead")
@@ -491,6 +494,10 @@ func _end(key: String,title: String,epilogue: String) -> void:
 	_clear_hunt()
 	_cfg.set_value("endings",key,true)
 	_persist()
+	if launch_complete.has_connections():
+		_active=false
+		launch_complete.emit()
+		return
 	hud.card("ending","SON   /   KALKIŞ",title,epilogue,{"Ana menü":"home"})
 
 func _dialogue(person: String,title: String,body: String,opts: Dictionary) -> void:
@@ -788,7 +795,7 @@ func _on_clip(id: String) -> void:
 			_boss_lurk()
 		"boss_fall":
 			hud.task.text = story.goal()
-			hud.message("Hangar beyi düştü. Mekek bin.",4.)
+			hud.message("Hangar beyi düştü. Mekiğe bin.",4.)
 		"launch":
 			story.board()
 

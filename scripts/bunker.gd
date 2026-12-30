@@ -688,6 +688,17 @@ func _bay(cell: Vector2i, deck: int) -> void:
 	tile.mask = mask
 	# Three or four open branches. Mark each threshold, never the whole wall.
 	if mask in [0, 1, 2, 4, 8]:
+		if not top and not landing:
+			var beacon := OmniLight3D.new()
+			beacon.position = base + Vector3.UP*.58
+			beacon.light_color = Color("87c9df")
+			beacon.light_energy = .36
+			beacon.omni_range = 2.8
+			beacon.light_volumetric_fog_energy = 0.
+			beacon.distance_fade_enabled = true
+			beacon.distance_fade_begin = 15.
+			beacon.distance_fade_length = 5.
+			add_child(beacon)
 		for side: int in 4:
 			if mask & (1 << side):
 				continue

@@ -117,6 +117,9 @@ func run() -> void:
 	if not server:
 		await client()
 		return
+	if not await wait_for(func() -> bool: return not game.locked and game.elapsed>.5 and game.hunters.ticks>0,12,"opening finished"):
+		return
+	game.memories.cooldown=999.
 	await host()
 
 func _key(code: Key, pressed: bool) -> void:
@@ -463,7 +466,16 @@ func host() -> void:
 	for g: int in 4:
 		stand(14+g)
 		await delay(.23)
-		check(game.target==14+g,"generator in reach %d" % g)
+		for j in 12:
+			if game.target==14+g and game.depth.prompt(own)=="": break
+			var point: Vector3=game.items[14+g].use
+			var spot: Vector3=point+Vector3.BACK.rotated(Vector3.UP,j*PI/6)*1.4
+			spot.y=game.items[14+g].pos.y+.025
+			own.position=spot
+			own.velocity=Vector3.ZERO
+			await aim_at(point)
+			await delay(.12)
+		check(game.find_target(own)==14+g,"generator in reach %d" % g)
 		for f: int in game.NEED[g]:
 			game.command("use")
 			await delay(.13)
@@ -478,6 +490,43 @@ func host() -> void:
 		if not await wait_for(func() -> bool: return app.squad.get_child_count()==1,9,"remote leaves without resetting shift"):
 			return
 		check(b.pieces==3,"shared key retained after disconnect")
+	var m = game.memories
+	m.cooldown = 65.
+	m.interval = 65.
+	await delay(.5)
+	check(m.cooldown<65. and m.cooldown>61.,"automatic relay timer runs at triple rate")
+	var before_hide: float = m.cooldown
+	own.shelter = 0
+	m.tick(.01)
+	check(m.cooldown==before_hide and m.blocked_by==1,"relay explains hidden teammate")
+	own.shelter = -1
+	m.tick(.01)
+	check(m.blocked_by==0,"relay resumes without input")
+	for i in 8:
+		m.cooldown=0.
+		await delay(.25)
+		print("Memory ",m.scene)
+		while m.busy:
+			if m.scene==m.PAST:
+				m.pos=m._dest()
+				m._investigate(m.pos,m.discovered)
+			elif m.scene==m.KEYS and m.safe_input<=0 and m.escape<0:
+				m._press(m.TONES[m.progress])
+			await delay(.4)
+		if m.complete: break
+	check(m.complete,"archive complete")
+	m.cooldown=999.
+	var d = game.depth
+	for i in 12:
+		if d.forged and not d.inside: break
+		var dest = d.goal(own)
+		if not dest.is_finite(): break
+		own.position=dest+Vector3.UP*.05
+		own.velocity=Vector3.ZERO
+		print(d.objective()," ",d.interact(own))
+		await delay(.25)
+		while d._time_left>0: await delay(.2)
+	check(d.forged and not d.inside,"D21 forged and returned")
 	if not await finale():
 		return
 	if args.has("--regroup"):
@@ -491,16 +540,19 @@ func host() -> void:
 				offset+=1.4
 	check(app.stage=="active" and game.power==4,"progress retained")
 	stand(19)
-	if not await wait_for(func() -> bool: return app.stage=="result",10,"extraction completed"):
+	if not await wait_for(func() -> bool: return app.stage=="echo",20,"extraction completed"):
 		return
-	check(game.extraction>=8.0,"8 second hold")
+	check(app.echo_game!=null and app.echo_game.story.stage==1,"automatic handoff to Yanki")
 	await shot("extracted")
-	if args.has("--regroup"):
-		await delay(.8)
+	app._finish_echo()
+	await delay(.3)
+	check(app.stage=="home","return from campaign")
+	if size>1:
 		_done()
 		return
-	app.handle("retry")
-	await delay(.4)
+	app.handle("solo")
+	if not await wait_for(func() -> bool: return app.stage=="active" and app.shift.elapsed>.5,15,"new shift"):
+		return
 	game = app.shift
 	check(app.stage=="active" and game.power==0 and game.fuses==0,"fresh attempt")
 	check(game.brood.phase==Phase.LOG and game.brood.pieces==0 and game.me.echo_ammo==0 and game.me.weapon==-1,"retry clears weapons, loot, quarantine and story")
@@ -508,8 +560,8 @@ func host() -> void:
 	await delay(.19)
 	check(app.stage=="result" and app.menu.page=="result","all down ends shift")
 	app.handle("retry")
-	await delay(.37)
-	check(app.stage=="active" and app.shift.me.hp_state==0,"retry after wipe")
+	if not await wait_for(func() -> bool: return app.stage=="active" and not app.shift.locked and app.shift.elapsed>.5,15,"retry after wipe"):
+		return
 	game = app.shift
 	game.checkpoint = true
 	game.brood._stage(Phase.OPEN)
@@ -518,8 +570,8 @@ func host() -> void:
 	# No teammate remains here. The server advances an all-down squad to the
 	# checkpoint on its next tick, so inspect the downed state synchronously.
 	check(game.me.hp_state==1 and game.me.bleed==25.0,"boss death enters bleedout")
-	await delay(.25)
-	check(app.stage=="active" and game.me.hp_state==0 and game.me.health==100 and game.me.position.distance_to(Vector3(0,0,69.2))<3.0,"boss checkpoint respawn")
+	if not await wait_for(func() -> bool: return app.stage=="active" and game.me.hp_state==0 and game.me.health==100 and game.me.position.distance_to(game._checkpoint_spawn)<3.0,5,"boss checkpoint respawn"):
+		return
 	check(game.brood.phase==Phase.DUEL and game.checkpoint,"boss checkpoint keeps phase")
 	game.active=false
 	app.handle("leave")
@@ -579,11 +631,6 @@ func hunt() -> void:
 	check(valid and p.chitin==b.swarm_kills,"one material per last hit")
 	check(checked_reset and checked_dry and b.pieces==3,"failed rolls boost chance and each fragment resets it")
 	print("SEAL TEST kills=",b.swarm_kills," pieces=",b.pieces)
-	var stock := p.chitin
-	for i in 5:
-		game.command("craft")
-		await delay(.14)
-	check(p.echo_ammo==16 and p.chitin==stock-4,"crafting cost and ammo cap")
 	check(b.phase==Phase.HUNT and not b.exit_ready(),"key alone cannot unlock extraction")
 	await shot("seals")
 	if size==4:
@@ -592,7 +639,7 @@ func hunt() -> void:
 		await delay(.4)
 		b._wake(b.pack[2],Vector3(.95,.02,-1.4),client.position)
 		b._stun(b.pack[2],9.5)
-		if not await wait_for(func() -> bool: return client.echo_ammo==4,9,"client earns and crafts with own last hit"):
+		if not await wait_for(func() -> bool: return client.chitin==1,9,"client earns material with own last hit"):
 			return
 		check(p.chitin==baseline and b.pieces==3,"client kill cannot credit host or overflow shared key")
 
@@ -607,27 +654,28 @@ func finale() -> bool:
 	game.command("use")
 	check(b.phase==Phase.OPEN and game.world._seal_link.enabled,"three seals assembled at quarantine")
 	await delay(1.17)
-	p.position = Vector3(0,.02,78)
+	p.position = Vector3(0,.02,72)
 	p._aim = Vector2(PI,.04)
 	await delay(.22)
-	if not await wait_for(func() -> bool: return b.phase==Phase.DUEL,2,"entering tank wakes boss"):
+	if not await wait_for(func() -> bool: return b.phase==Phase.DUEL,8,"entering tank wakes boss"):
 		return false
 	b._wave_in = 300
 	await aim_at(boss.eye())
 	game.command("fire")
-	check(boss.hp==boss.max_hp and boss.damage_floor>0,"conventional shot stopped by plates")
+	check(p.deep and boss.hp<boss.max_hp and boss.damage_floor>0,"D21 equipped")
 	await delay(.5)
 	await shot("matriarch")
 	for i in 8:
 		if b.phase!=Phase.DUEL:
 			break
 		await aim_at(boss.eye())
-		game.command("echo")
-		await delay(.61)
-	if not await wait_for(func() -> bool: return b.phase==Phase.PURSUIT,1,"Echo breaks armor and starts chase"):
+		game.command("fire")
+		await delay(.72)
+	if not await wait_for(func() -> bool: return b.phase==Phase.PURSUIT,1,"D21 breaks armor and starts chase"):
 		return false
 	check(boss.hp>0 and boss.damage_floor>0,"cannot skip pursuit")
 	b._wave_in=300
+	await delay(4.)
 	p.position = Vector3(.1,.02,58)
 	p._aim = Vector2(PI,0)
 	if not await wait_for(func() -> bool: return boss.state==Mode.DORMANT,10,"duct ambush signalled"):
@@ -676,11 +724,9 @@ func finale() -> bool:
 	for i in 18:
 		if b.exit_ready():
 			break
-		if p.echo_ammo==0 and p.chitin>0:
-			game.command("craft")
 		await aim_at(boss.eye())
-		game.command("echo" if p.echo_ammo else "fire")
-		await delay(.61)
+		game.command("fire")
+		await delay(.72)
 	if not await wait_for(func() -> bool: return b.exit_ready(),1,"mandatory kill opens airlock"):
 		return false
 	check(boss.state==Mode.DEAD and b.charge>=Director.CHARGE_TIME,"boss dead after discharge")
@@ -720,7 +766,7 @@ func client() -> void:
 		return
 	if not await wait_for(func() -> bool: return game.me.weapon==0 and game.brood.phase==Phase.HUNT,28,"locker equips client"):
 		return
-	if not await wait_for(func() -> bool: return game.brood.pieces==3 and remote.echo_ammo==16,50,"shared seals and remote Echo stock"):
+	if not await wait_for(func() -> bool: return game.brood.pieces==3 and remote.chitin>=4,50,"shared seals and remote chitin"):
 		return
 	check(game.me.chitin==0 and game.me.echo_ammo==0 and game.brood.swarm_kills>0,"non-killer gains no personal items")
 	if size==4 and game.me==app.squad.get_child(1):
@@ -734,14 +780,13 @@ func client() -> void:
 		check(game.me._recoil > 0.0, "local shot feedback before server reply")
 		if not await wait_for(func() -> bool: return game.me.chitin==1,3,"client last hit credited"):
 			return
-		game.command("craft")
 	if not await wait_for(func() -> bool: return game.fuses==6,22,"fuse progress replicated"):
 		return
 	if not await wait_for(func() -> bool: return game.power==4,31,"four cranks replicated"):
 		return
 	check(game.bank==0 and game.running.count(true)==4,"shared inventory and power")
 	if args.has("--regroup"):
-		if not await wait_for(func() -> bool: return game.brood.phase==Phase.DUEL and game.brood.boss.visible,16,"quarantine open and Matriarch present"):
+		if not await wait_for(func() -> bool: return game.brood.phase==Phase.DUEL and game.brood.boss.visible,100,"quarantine open and Matriarch present"):
 			return
 		if not await wait_for(func() -> bool: return game.brood.phase==Phase.DEFEND and game.brood.charge>0,45,"pulse progress replicated"):
 			return
@@ -749,10 +794,9 @@ func client() -> void:
 			return
 		if not await wait_for(func() -> bool: return game.extraction>1,8,"exit timer replicates"):
 			return
-		if not await wait_for(func() -> bool: return app.stage=="result",11,"team extracted"):
+		if not await wait_for(func() -> bool: return app.stage=="echo",24,"team extracted"):
 			return
-		if not await wait_for(func() -> bool: return app.stage=="home",8,"host leaves cleanly"):
-			return
+		app._finish_echo()
 	await delay(.4)
 	app.handle("leave")
 	await delay(.2)
